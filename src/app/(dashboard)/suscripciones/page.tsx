@@ -2,13 +2,15 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Plus, Download } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { SubscriptionsTable } from "@/components/suscripciones/SubscriptionsTable";
 import { SubscriptionForm } from "@/components/suscripciones/SubscriptionForm";
 import { SubscriptionsRefresh } from "@/components/suscripciones/SubscriptionsRefresh";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { getSubscriptions } from "@/lib/actions/subscriptions";
 import { getClients } from "@/lib/actions/clients";
+import { calcularEstado } from "@/lib/utils";
 import type { SubscriptionWithDetails, Client } from "@/types";
 
 function SuscripcionesContent() {
@@ -93,27 +95,49 @@ function SuscripcionesContent() {
 
   const displayClient = clienteId ? filteredClient : null;
 
+  const estadoDe = (sub: SubscriptionWithDetails) =>
+    sub.estadoCalculado || calcularEstado(sub.fecha_vencimiento);
+
+  const stats = {
+    total: filteredSubscriptions.length,
+    activas: filteredSubscriptions.filter((s) => estadoDe(s) === "Activo").length,
+    porVencer: filteredSubscriptions.filter((s) => estadoDe(s) === "Por Vencer").length,
+    vencidas: filteredSubscriptions.filter((s) => estadoDe(s) === "Vencido").length,
+  };
+
   return (
     <SubscriptionsRefresh>
       <div className="space-y-6 pb-4">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div>
-              <h1 className="text-2xl font-bold text-foreground tracking-tight">Suscripciones</h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {displayClient
-                  ? `Suscripciones de ${displayClient.nombre_completo}`
-                  : "Perfiles asignados a clientes"}
-              </p>
-            </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground tracking-tight">Suscripciones</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {displayClient
+                ? `Suscripciones de ${displayClient.nombre_completo}`
+                : "Perfiles asignados a clientes"}
+            </p>
           </div>
-          <button
+          <Button
             onClick={() => setFormOpen(true)}
-            className="h-9 w-9 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center transition-colors shrink-0"
-            title="Nueva Suscripción"
+            className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-medium shadow-lg transition-all duration-200 hover:scale-[1.02] self-start sm:self-auto"
           >
-            <Plus className="h-4 w-4" />
-          </button>
+            <Plus className="h-4 w-4 mr-2" />
+            Nueva suscripción
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { label: "Total", value: stats.total, valueClass: "text-foreground" },
+            { label: "Activas", value: stats.activas, valueClass: "text-emerald-500 dark:text-emerald-400" },
+            { label: "Por vencer", value: stats.porVencer, valueClass: "text-amber-500 dark:text-amber-400" },
+            { label: "Vencidas", value: stats.vencidas, valueClass: "text-red-500 dark:text-red-400" },
+          ].map((s) => (
+            <div key={s.label} className="rounded-xl border border-border/50 bg-card p-4">
+              <p className={`text-2xl font-bold tracking-tight ${s.valueClass}`}>{s.value}</p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">{s.label}</p>
+            </div>
+          ))}
         </div>
 
       {loading ? (
@@ -129,6 +153,7 @@ function SuscripcionesContent() {
           onPlataformaChange={setFilterPlataforma}
           plataformas={availablePlatforms}
           onDataChange={() => loadSubscriptions(true)}
+          onCreate={() => setFormOpen(true)}
         />
       )}
 

@@ -2,7 +2,21 @@
 
 import { Fragment, useMemo, useState, useOptimistic } from "react";
 import Image from "next/image";
-import { Trash2, Edit, RotateCw, Send, Key, Bell, AlertTriangle, Check, Copy, X, ChevronRight } from "lucide-react";
+import {
+  Trash2,
+  Edit,
+  RotateCw,
+  Send,
+  Key,
+  Bell,
+  AlertTriangle,
+  Check,
+  Copy,
+  X,
+  ChevronRight,
+  Inbox,
+  Plus,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -55,6 +69,7 @@ interface SubscriptionsTableProps {
   onPlataformaChange?: (v: string) => void;
   plataformas?: Array<{ value: string; label: string }>;
   onDataChange?: () => void;
+  onCreate?: () => void;
 }
 
 function getStatusColor(estado: string) {
@@ -157,14 +172,21 @@ function GroupActionButtons({
     );
   };
 
+  const phoneCount = withPhone.length;
+  const clientsWithPhone = new Set(withPhone.map((sub) => getWhatsAppPhone(sub))).size;
+
   return (
     <div
-      className="flex items-center gap-0.5 shrink-0"
+      className="flex items-center gap-0.5 shrink-0 rounded-lg border border-border/60 bg-muted/40 p-0.5"
       onClick={(e) => e.stopPropagation()}
     >
       <button
         type="button"
-        title="Enviar credenciales"
+        title={
+          hasPhone
+            ? `Enviar credenciales (${phoneCount} ${phoneCount === 1 ? "suscripción" : "suscripciones"} con teléfono)`
+            : "Sin teléfono disponible en este perfil"
+        }
         disabled={!hasPhone}
         onClick={sendCredentials}
         className={cn(cls, !hasPhone && "opacity-40 pointer-events-none")}
@@ -173,7 +195,7 @@ function GroupActionButtons({
       </button>
       <button
         type="button"
-        title="Renovar"
+        title={`Renovar las ${group.items.length} ${group.items.length === 1 ? "suscripción" : "suscripciones"}`}
         onClick={renewAll}
         className={cls}
       >
@@ -181,7 +203,11 @@ function GroupActionButtons({
       </button>
       <button
         type="button"
-        title="Aviso de vencimiento"
+        title={
+          hasPhone
+            ? `Aviso de vencimiento (${clientsWithPhone} ${clientsWithPhone === 1 ? "cliente" : "clientes"})`
+            : "Sin teléfono disponible en este perfil"
+        }
         disabled={!hasPhone}
         onClick={sendExpiryNotice}
         className={cn(cls, !hasPhone && "opacity-40 pointer-events-none")}
@@ -277,6 +303,7 @@ function DetailsPanel({
   const initials = (plataforma?.label ?? "N/A").split(" ")[0].slice(0, 3).toUpperCase();
   const logo = sub.accounts ? getPlataformaLogo(sub.accounts.plataforma) : null;
   const days = getDaysUntilExpiry(sub.fecha_vencimiento);
+  const estado = sub.estadoCalculado || getCalculatedEstado(sub.fecha_vencimiento);
 
   return (
     <div className="space-y-4">
@@ -297,12 +324,18 @@ function DetailsPanel({
             {initials}
           </div>
         )}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-foreground">{sub.nombre_perfil}</p>
           <p className="truncate text-xs text-muted-foreground">
             {plataforma?.label ?? sub.accounts?.plataforma ?? "N/A"} · {clientName}
           </p>
         </div>
+        <Badge
+          variant="outline"
+          className={`${getStatusColor(estado)} text-[10px] shrink-0`}
+        >
+          {estado}
+        </Badge>
       </div>
 
       <div className="space-y-2">
@@ -379,24 +412,26 @@ function DetailsPanel({
         </div>
       )}
 
-      <div className="flex items-center gap-2 pt-1">
-        <Button className="flex-1 h-9" onClick={() => onRenew(sub.id)}>
+      <div className="h-px bg-border/50" />
+
+      <div className="grid grid-cols-2 gap-2">
+        <Button className="h-9 w-full" onClick={() => onRenew(sub.id)}>
           <RotateCw className="h-3.5 w-3.5 mr-1.5" />
           Renovar
         </Button>
-        <Button variant="outline" className="flex-1 h-9" onClick={() => onEdit(sub)}>
+        <Button variant="outline" className="h-9 w-full" onClick={() => onEdit(sub)}>
           <Edit className="h-3.5 w-3.5 mr-1.5" />
           Editar
         </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-9 w-9 text-red-500 hover:text-red-500 hover:bg-red-500/10"
-          onClick={() => onDelete(sub.id)}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
       </div>
+      <Button
+        variant="ghost"
+        className="h-9 w-full text-red-500 hover:text-red-500 hover:bg-red-500/10"
+        onClick={() => onDelete(sub.id)}
+      >
+        <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+        Eliminar
+      </Button>
 
       <p className="text-[11px] text-muted-foreground">
         Sugerencia: el estado se marca &quot;Por Vencer&quot; cuando quedan 7 días o menos.
@@ -417,6 +452,7 @@ export function SubscriptionsTable({
   onPlataformaChange,
   plataformas = [],
   onDataChange,
+  onCreate,
 }: SubscriptionsTableProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [panelHidden, setPanelHidden] = useState(true);
@@ -615,11 +651,20 @@ export function SubscriptionsTable({
 
   if (optimisticSubscriptions.length === 0) {
     return (
-      <div className="rounded-xl p-10 text-center bg-card border border-border">
-        <p className="text-muted-foreground">No hay suscripciones registradas.</p>
+      <div className="rounded-xl p-10 text-center bg-card border border-dashed border-border/60">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-muted/40 border border-border/50">
+          <Inbox className="h-5 w-5 text-muted-foreground" />
+        </div>
+        <p className="mt-3 text-sm font-semibold text-foreground">Sin suscripciones</p>
         <p className="text-sm text-muted-foreground mt-1">
-          Crea una nueva suscripción para asignar un perfil.
+          Agrega la primera suscripción para controlar los perfiles.
         </p>
+        {onCreate && (
+          <Button onClick={onCreate} className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90">
+            <Plus className="h-4 w-4 mr-1.5" />
+            Nueva suscripción
+          </Button>
+        )}
       </div>
     );
   }
@@ -637,31 +682,23 @@ export function SubscriptionsTable({
               filterPlataforma={filterPlataforma}
               onPlataformaChange={onPlataformaChange}
               plataformas={plataformas}
+              footer={
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs text-muted-foreground">
+                    {groups.length} {groups.length === 1 ? "grupo" : "grupos"} · {optimisticSubscriptions.length}{" "}
+                    {optimisticSubscriptions.length === 1 ? "suscripción" : "suscripciones"}
+                  </p>
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="sm" onClick={expandAll} className="text-xs h-7">
+                      Expandir todo
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={collapseAll} className="text-xs h-7">
+                      Colapsar todo
+                    </Button>
+                  </div>
+                </div>
+              }
             />
-
-            {/* Group toolbar */}
-            <div className="flex items-center justify-between gap-2 px-1">
-              <p className="text-xs text-muted-foreground">
-                {groups.length} {groups.length === 1 ? "grupo" : "grupos"} · {optimisticSubscriptions.length}{" "}
-                {optimisticSubscriptions.length === 1 ? "suscripción" : "suscripciones"}
-              </p>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={expandAll}
-                  className="h-7 px-2.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-                >
-                  Expandir todo
-                </button>
-                <button
-                  type="button"
-                  onClick={collapseAll}
-                  className="h-7 px-2.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-                >
-                  Colapsar todo
-                </button>
-              </div>
-            </div>
 
             {/* Desktop table */}
           <div className="hidden lg:block rounded-xl overflow-hidden bg-card border border-border">
@@ -684,7 +721,7 @@ export function SubscriptionsTable({
                         {!single && (
                           <TableRow
                             onClick={() => toggleProfile(group.name)}
-                            className="border-b border-border/50 bg-muted/30 hover:bg-muted/50 cursor-pointer transition-colors"
+                            className="border-b border-border/50 bg-muted/10 hover:bg-muted/25 cursor-pointer transition-colors"
                           >
                             <TableCell colSpan={4} className="py-1.5 px-3">
                               <div className="flex items-center gap-2">
@@ -695,24 +732,26 @@ export function SubscriptionsTable({
                                   )}
                                 />
                                 <span className="font-semibold text-sm text-foreground">{group.name}</span>
-                                <Badge variant="secondary" className="text-[10px] shrink-0">
-                                  {group.items.length} {group.items.length === 1 ? "perfil" : "perfiles"}
+                                <Badge variant="secondary" className="text-[10px] px-1.5 shrink-0">
+                                  {group.items.length}
                                 </Badge>
-                                <div className="hidden md:flex items-center gap-1 min-w-0">
-                                  {group.plataformas.map((p) => (
-                                    <Badge
-                                      key={p.label}
-                                      variant="secondary"
-                                      className={`${getPlatformColorClasses(p.color ?? "slate").badge} font-medium text-[10px] shrink-0`}
-                                    >
-                                      {p.label}
-                                    </Badge>
-                                  ))}
-                                </div>
-                                <GroupActionButtons group={group} onRenew={handleRenew} onWhatsApp={openWhatsApp} />
+                                <span className="hidden md:inline text-[11px] text-muted-foreground truncate min-w-0">
+                                  {group.plataformas.map((p) => p.label).join(" · ")}
+                                </span>
                                 <div className="ml-auto flex items-center gap-2 shrink-0">
-                                  <span className="text-[11px] text-muted-foreground hidden md:inline">
-                                    Vence {formatDate(group.minDate)}
+                                  <GroupActionButtons group={group} onRenew={handleRenew} onWhatsApp={openWhatsApp} />
+                                  <span
+                                    className={cn(
+                                      "hidden md:inline text-xs font-medium",
+                                      group.minDays <= 0
+                                        ? "text-red-500 dark:text-red-400"
+                                        : group.minDays <= 5
+                                          ? "text-amber-500 dark:text-amber-400"
+                                          : "text-muted-foreground"
+                                    )}
+                                  >
+                                    Vence {formatDate(group.minDate)} ·{" "}
+                                    {group.minDays <= 0 ? "Vencido" : `${group.minDays} días`}
                                   </span>
                                   <Badge
                                     variant="outline"
@@ -752,7 +791,7 @@ export function SubscriptionsTable({
                                     >
                                       {plataforma?.label || sub.accounts?.plataforma || "N/A"}
                                     </Badge>
-                                    <span className="font-medium text-foreground text-xs">
+                                    <span className="text-[10px] text-muted-foreground truncate">
                                       {sub.nombre_perfil}
                                     </span>
                                   </div>
@@ -761,32 +800,30 @@ export function SubscriptionsTable({
                                   <span className="text-foreground text-xs">{getClientName(sub)}</span>
                                 </TableCell>
                                 <TableCell className="py-1">
-                                  <div>
-                                    <span
-                                      className={cn(
-                                        "text-xs font-medium",
-                                        days <= 0
-                                          ? "text-red-500 dark:text-red-400"
-                                          : days <= 5
-                                            ? "text-amber-500 dark:text-amber-400"
-                                            : "text-foreground"
-                                      )}
-                                    >
-                                      {formatDate(sub.fecha_vencimiento)}
-                                    </span>
-                                    <p
-                                      className={cn(
-                                        "text-[10px]",
-                                        days <= 0
-                                          ? "text-red-500 dark:text-red-400"
-                                          : days <= 5
-                                            ? "text-amber-500 dark:text-amber-400"
-                                            : "text-muted-foreground"
-                                      )}
-                                    >
-                                      {days <= 0 ? "Vencido" : `${days} días`}
-                                    </p>
-                                  </div>
+                                  <span
+                                    className={cn(
+                                      "text-xs font-medium",
+                                      days <= 0
+                                        ? "text-red-500 dark:text-red-400"
+                                        : days <= 5
+                                          ? "text-amber-500 dark:text-amber-400"
+                                          : "text-foreground"
+                                    )}
+                                  >
+                                    {formatDate(sub.fecha_vencimiento)}
+                                  </span>
+                                  <span
+                                    className={cn(
+                                      "text-[10px] ml-1",
+                                      days <= 0
+                                        ? "text-red-500/80 dark:text-red-400/80"
+                                        : days <= 5
+                                          ? "text-amber-500/80 dark:text-amber-400/80"
+                                          : "text-muted-foreground"
+                                    )}
+                                  >
+                                    · {days <= 0 ? "Vencido" : `${days} días`}
+                                  </span>
                                 </TableCell>
                                 <TableCell className="py-1">
                                   <Badge
@@ -815,11 +852,11 @@ export function SubscriptionsTable({
               return (
                 <Fragment key={group.name}>
                   {!single && (
-                    <div className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 bg-muted/40">
+                    <div className="flex items-center gap-2 rounded-xl border border-border/50 bg-card px-3 py-2">
                       <button
                         type="button"
                         onClick={() => toggleProfile(group.name)}
-                        className="flex items-center gap-1.5 min-w-0"
+                        className="flex items-center gap-1.5 min-w-0 flex-1"
                       >
                         <ChevronRight
                           className={cn(
@@ -828,17 +865,11 @@ export function SubscriptionsTable({
                           )}
                         />
                         <span className="font-semibold text-foreground text-xs truncate">{group.name}</span>
-                        <Badge variant="secondary" className="text-[10px] shrink-0">
+                        <Badge variant="secondary" className="text-[10px] px-1.5 shrink-0">
                           {group.items.length}
                         </Badge>
                       </button>
-                      <div className="ml-auto flex items-center gap-1.5 shrink-0">
-                        <span className="text-[11px] text-muted-foreground">{formatDate(group.minDate)}</span>
-                        <Badge variant="outline" className={`${getStatusColor(group.worstEstado)} text-[10px]`}>
-                          {group.worstEstado}
-                        </Badge>
-                        <GroupActionButtons group={group} onRenew={handleRenew} onWhatsApp={openWhatsApp} />
-                      </div>
+                      <GroupActionButtons group={group} onRenew={handleRenew} onWhatsApp={openWhatsApp} />
                     </div>
                   )}
                   {(single || expanded) &&

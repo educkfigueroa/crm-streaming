@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +12,7 @@ interface FilterBarProps {
   filterPlataforma?: string;
   onPlataformaChange?: (v: string) => void;
   plataformas?: Array<{ value: string; label: string }>;
+  footer?: ReactNode;
 }
 
 const ESTADOS = [
@@ -42,6 +44,7 @@ export function FilterBar({
   filterPlataforma = "all",
   onPlataformaChange,
   plataformas = [],
+  footer,
 }: FilterBarProps) {
   const hasActive = searchQuery.length > 0 || filterEstado !== "all" || filterPlataforma !== "all";
 
@@ -126,6 +129,8 @@ export function FilterBar({
           )}
         </div>
       </div>
+
+      {footer && <div className="border-t border-border/50 px-3 py-2">{footer}</div>}
     </div>
   );
 }
