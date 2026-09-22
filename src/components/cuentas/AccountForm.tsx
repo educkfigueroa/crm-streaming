@@ -47,6 +47,16 @@ export function AccountForm({ open, onOpenChange, account }: AccountFormProps) {
     }
   }, [state?.success, onOpenChange]);
 
+  // Resincroniza el estado interno con el objetivo actual cada vez que
+  // el dialogo abre (o cambias de cuenta a editar), evitando que al editar
+  // la siguiente cuenta queden datos de la anterior.
+  useEffect(() => {
+    if (open) {
+      setPlataforma(account?.plataforma || "");
+      setPerfiles(account?.total_perfiles || 0);
+    }
+  }, [open, account?.id, account?.plataforma, account?.total_perfiles]);
+
   const showIptvFields = isIptv(plataforma);
   const isOtro = plataforma === "otro";
 
@@ -79,7 +89,7 @@ export function AccountForm({ open, onOpenChange, account }: AccountFormProps) {
           </div>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-5">
+        <form key={open ? (account?.id ?? "new") : "closed"} action={formAction} className="space-y-5">
           {state?.error && (
             <div className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-sm text-red-400 flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-red-400 shrink-0" />

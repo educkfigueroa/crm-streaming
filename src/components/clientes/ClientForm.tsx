@@ -125,7 +125,7 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
           </div>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-5">
+        <form key={open ? (client?.id ?? "new") : "closed"} action={formAction} className="space-y-5">
           {state?.error && (
             <div className="rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-sm text-red-400 flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-red-400 shrink-0" />
