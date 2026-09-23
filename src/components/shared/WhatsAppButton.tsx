@@ -19,7 +19,7 @@ export function WhatsAppButton({ phone, message, className, label }: WhatsAppBut
     <Button
       variant="ghost"
       size="icon"
-      className={cn("h-8 w-8 text-green-400 hover:text-green-300", className)}
+      className={cn("h-8 w-8 text-emerald-500 dark:text-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-300", className)}
       render={
         <a href={url} target="_blank" rel="noopener noreferrer" title={label || "Enviar por WhatsApp"} />
       }

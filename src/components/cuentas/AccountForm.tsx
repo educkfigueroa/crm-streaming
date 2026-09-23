@@ -129,7 +129,7 @@ export function AccountForm({ open, onOpenChange, account }: AccountFormProps) {
 
           {showIptvFields ? (
             <div className="rounded-xl p-5 space-y-4 bg-accent/30 border border-border">
-              <div className="flex items-center gap-2 text-purple-400">
+              <div className="flex items-center gap-2 text-blue-400">
                 <Globe className="h-4 w-4" />
                 <span className="text-sm font-medium">Xtream Code</span>
               </div>
@@ -140,7 +140,7 @@ export function AccountForm({ open, onOpenChange, account }: AccountFormProps) {
                     name="servidor_xtream"
                     defaultValue={account?.servidor_xtream || ""}
                     placeholder="Nombre del servidor"
-                    className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-purple-500/30 focus:ring-purple-500/10"
+                    className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500/30 focus:ring-blue-500/10"
                   />
                 </div>
                 <div className="space-y-2">
@@ -149,7 +149,7 @@ export function AccountForm({ open, onOpenChange, account }: AccountFormProps) {
                     name="url_server"
                     defaultValue={account?.url_server || ""}
                     placeholder="http://ejemplo.com:8080"
-                    className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-purple-500/30 focus:ring-purple-500/10"
+                    className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500/30 focus:ring-blue-500/10"
                   />
                 </div>
               </div>
@@ -160,7 +160,7 @@ export function AccountForm({ open, onOpenChange, account }: AccountFormProps) {
                     name="usuario_xtream"
                     defaultValue={account?.usuario_xtream || ""}
                     placeholder="Usuario"
-                    className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-purple-500/30 focus:ring-purple-500/10"
+                    className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500/30 focus:ring-blue-500/10"
                   />
                 </div>
                 <div className="space-y-2">
@@ -170,7 +170,7 @@ export function AccountForm({ open, onOpenChange, account }: AccountFormProps) {
                     type="password"
                     defaultValue={account?.contraseña || ""}
                     placeholder="••••••••"
-                    className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-purple-500/30 focus:ring-purple-500/10"
+                    className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500/30 focus:ring-blue-500/10"
                   />
                 </div>
               </div>

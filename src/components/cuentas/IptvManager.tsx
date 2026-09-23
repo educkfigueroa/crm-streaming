@@ -92,8 +92,8 @@ export function IptvManager({ accounts, onUpdate }: IptvManagerProps) {
   return (
     <div className="rounded-2xl p-6 bg-card border border-border">
       <div className="flex items-center gap-3 mb-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10">
-          <Radio className="h-5 w-5 text-purple-500 dark:text-purple-400" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10">
+          <Radio className="h-5 w-5 text-blue-500 dark:text-blue-400" />
         </div>
         <div>
           <h3 className="text-base font-semibold text-foreground">Servidores IPTV</h3>
@@ -101,7 +101,7 @@ export function IptvManager({ accounts, onUpdate }: IptvManagerProps) {
         </div>
         <button
           onClick={() => handleOpen()}
-          className="ml-auto h-7 w-7 rounded-lg bg-purple-500/10 text-purple-500 dark:text-purple-400 hover:bg-purple-500/20 flex items-center justify-center transition-colors"
+          className="ml-auto h-7 w-7 rounded-lg bg-blue-500/10 text-blue-500 dark:text-blue-400 hover:bg-blue-500/20 flex items-center justify-center transition-colors"
           title="Agregar servidor"
         >
           <Plus className="h-4 w-4" />
@@ -118,7 +118,7 @@ export function IptvManager({ accounts, onUpdate }: IptvManagerProps) {
               className="flex items-center justify-between rounded-xl p-3 bg-accent/30 border border-border"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <Radio className="h-4 w-4 text-purple-500 dark:text-purple-400 shrink-0" />
+                <Radio className="h-4 w-4 text-blue-500 dark:text-blue-400 shrink-0" />
                 <p className="text-sm font-medium text-foreground truncate">
                   {account.servidor_xtream || "Servidor IPTV"}
                 </p>
@@ -129,7 +129,7 @@ export function IptvManager({ accounts, onUpdate }: IptvManagerProps) {
                     href={account.url_panel_iptv}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-8 w-8 flex items-center justify-center rounded-lg text-purple-500 dark:text-purple-400 hover:bg-purple-500/10 transition-colors"
+                    className="h-8 w-8 flex items-center justify-center rounded-lg text-blue-500 dark:text-blue-400 hover:bg-blue-500/10 transition-colors"
                     title="Abrir panel"
                   >
                     <ExternalLink className="h-4 w-4" />
