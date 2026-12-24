@@ -432,11 +432,17 @@ export function AssistantPanel() {
 
   // Abrir desde una notificación: /?asistente=hoy
   const openParam = searchParams.get("asistente");
+  const [handledParam, setHandledParam] = useState<string | null>(null);
+  if (openParam && openParam !== handledParam) {
+    // Ajuste de estado durante el render (patrón recomendado por React en vez de un efecto).
+    setHandledParam(openParam);
+    setOpen(true);
+  }
   useEffect(() => {
     if (!openParam) return;
-    setOpen(true);
-    if (openParam === "hoy" && messages.length === 0)
-      send("¿Qué tengo pendiente hoy?");
+    if (openParam === "hoy" && messages.length === 0) {
+      sendMessage({ text: "¿Qué tengo pendiente hoy?" });
+    }
     router.replace(window.location.pathname, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openParam]);
