@@ -13,10 +13,11 @@ export function ModeToggle() {
 
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       size="icon"
       onClick={toggle}
-      className="h-9 w-9 rounded-xl border-border bg-accent/50 text-muted-foreground hover:text-foreground hover:bg-accent hover:border-border transition-all duration-200"
+      aria-label="Cambiar tema"
+      className="h-9 w-9 rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
     >
       <Sun className="h-[1.1rem] w-[1.1rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
       <Moon className="absolute h-[1.1rem] w-[1.1rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />

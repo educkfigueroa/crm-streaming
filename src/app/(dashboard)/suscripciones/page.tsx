@@ -12,6 +12,7 @@ import { getSubscriptions } from "@/lib/actions/subscriptions";
 import { getClients } from "@/lib/actions/clients";
 import { calcularEstado } from "@/lib/utils";
 import type { SubscriptionWithDetails, Client } from "@/types";
+import { PageTitle } from "@/components/shared/PageTitle";
 
 function SuscripcionesContent() {
   const searchParams = useSearchParams();
@@ -109,14 +110,14 @@ function SuscripcionesContent() {
     <SubscriptionsRefresh>
       <div className="space-y-6 pb-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground tracking-tight">Suscripciones</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {displayClient
+          <PageTitle
+            title="Suscripciones"
+            subtitle={
+              displayClient
                 ? `Suscripciones de ${displayClient.nombre_completo}`
-                : "Perfiles asignados a clientes"}
-            </p>
-          </div>
+                : "Perfiles asignados a clientes"
+            }
+          />
           <Button
             onClick={() => setFormOpen(true)}
             className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-medium shadow-lg transition-all duration-200 hover:scale-[1.02] self-start sm:self-auto"

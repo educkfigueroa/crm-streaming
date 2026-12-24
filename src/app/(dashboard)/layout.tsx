@@ -1,7 +1,7 @@
 import { Sidebar } from "@/components/shared/Sidebar";
 import { Header } from "@/components/shared/Header";
-import { SidebarProvider } from "@/components/shared/SidebarContext";
-import { SwipeSidebar } from "@/components/shared/SwipeSidebar";
+import { TabBar } from "@/components/shared/TabBar";
+import { PageTitleProvider } from "@/components/shared/PageTitle";
 import { ViewTransition } from "react";
 import { ServiceWorkerRegistrar } from "@/components/notifications/ServiceWorkerRegistrar";
 import { PushPermissionDialog } from "@/components/notifications/PushPermissionDialog";
@@ -13,35 +13,37 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
+    <PageTitleProvider>
       <ServiceWorkerRegistrar />
       <PushPermissionDialog />
-      <SwipeSidebar>
-        <div className="flex h-screen overflow-hidden bg-background">
-          <Sidebar />
-          <div className="flex flex-1 flex-col overflow-hidden">
-            <Header />
-            <main className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8 pb-28 sm:pb-20 lg:pb-14 scrollable">
-              <ViewTransition
-                enter={{
-                  "nav-forward": "nav-forward",
-                  "nav-back": "nav-back",
-                  default: "none",
-                }}
-                exit={{
-                  "nav-forward": "nav-forward",
-                  "nav-back": "nav-back",
-                  default: "none",
-                }}
-                default="none"
-              >
-                {children}
-              </ViewTransition>
-            </main>
-          </div>
+      <div className="flex h-dvh overflow-hidden bg-background">
+        <Sidebar />
+        <div
+          id="app-scroll"
+          className="scrollable relative flex flex-1 flex-col overflow-y-auto overscroll-contain"
+        >
+          <Header />
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-1 pb-[calc(6rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
+            <ViewTransition
+              enter={{
+                "nav-forward": "nav-forward",
+                "nav-back": "nav-back",
+                default: "none",
+              }}
+              exit={{
+                "nav-forward": "nav-forward",
+                "nav-back": "nav-back",
+                default: "none",
+              }}
+              default="none"
+            >
+              {children}
+            </ViewTransition>
+          </main>
         </div>
-      </SwipeSidebar>
-      <Toaster position="bottom-right" richColors />
-    </SidebarProvider>
+      </div>
+      <TabBar />
+      <Toaster position="top-center" richColors />
+    </PageTitleProvider>
   );
 }

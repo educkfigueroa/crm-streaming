@@ -7,6 +7,7 @@ import { ExpirationCalendar } from "@/components/dashboard/ExpirationCalendar";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
 import { DashboardRefresh } from "@/components/dashboard/DashboardRefresh";
 import { Calendar, PieChart, ListOrdered, AlertTriangle } from "lucide-react";
+import { PageTitle } from "@/components/shared/PageTitle";
 
 export default async function DashboardPage() {
   const [stats, expiringSoon, monthlyRevenue, financial, calendarSubs, expiredSubs] = await Promise.all([
@@ -23,10 +24,7 @@ export default async function DashboardPage() {
   return (
     <DashboardRefresh>
       <div className="space-y-6 sm:space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-gradient tracking-tight">Dashboard</h1>
-        <p className="mt-1 text-sm text-muted-foreground font-light">Vista general de tu negocio</p>
-      </div>
+      <PageTitle title="Inicio" subtitle="Vista general de tu negocio" />
 
       <StatsCards stats={stats} revenueData={revenueSparkline} />
 

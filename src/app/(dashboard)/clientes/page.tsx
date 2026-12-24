@@ -8,6 +8,7 @@ import { ClientForm } from "@/components/clientes/ClientForm";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { getClients } from "@/lib/actions/clients";
 import type { Client } from "@/types";
+import { PageTitle } from "@/components/shared/PageTitle";
 
 export default function ClientesPage() {
   const [clients, setClients] = useState<Client[]>([]);
@@ -56,10 +57,7 @@ export default function ClientesPage() {
   return (
     <div className="space-y-6 pb-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">Clientes</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Directorio de clientes</p>
-        </div>
+        <PageTitle title="Clientes" subtitle="Directorio de clientes" />
         <div className="flex items-center gap-2">
           <Button
             variant="outline"

@@ -10,6 +10,7 @@ import { TableSkeleton } from "@/components/ui/skeleton";
 import { getAccounts } from "@/lib/actions/accounts";
 import { getSubscriptions } from "@/lib/actions/subscriptions";
 import type { Account, Subscription } from "@/types";
+import { PageTitle } from "@/components/shared/PageTitle";
 
 export default function CuentasPage() {
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -64,10 +65,7 @@ export default function CuentasPage() {
   return (
     <div className="space-y-6 pb-4">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground tracking-tight">Cuentas</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Gestiona tus cuentas de streaming</p>
-      </div>
+      <PageTitle title="Cuentas" subtitle="Gestiona tus cuentas de streaming" />
 
       {/* Streaming accounts summary card */}
       <div className="rounded-2xl p-5 bg-card border border-border/50 transition-all duration-300 hover:shadow-lg flex items-center justify-between">

@@ -82,9 +82,10 @@ export function GlobalSearch() {
         size="icon"
         onClick={() => setOpen(true)}
         title="Buscar (/)"
-        className="text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-300"
+        aria-label="Buscar"
+        className="h-9 w-9 rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
       >
-        <Search className="h-5 w-5" />
+        <Search className="h-5 w-5" strokeWidth={1.8} />
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>

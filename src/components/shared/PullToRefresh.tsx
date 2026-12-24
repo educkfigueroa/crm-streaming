@@ -27,7 +27,9 @@ function usePullToRefresh({ onRefresh, threshold = 80, resistance = 2.5 }: UsePu
     (e: TouchEvent) => {
       if (!isMobile) return;
       const el = containerRef.current;
-      if (!el || el.scrollTop > 0 || isRefreshing) return;
+      // El scroll de la app vive en #app-scroll; solo se activa estando arriba del todo.
+      const scroller = document.getElementById("app-scroll");
+      if (!el || (scroller?.scrollTop ?? 0) > 0 || isRefreshing) return;
       startY.current = e.touches[0].clientY;
     },
     [isMobile, isRefreshing]
@@ -99,7 +101,7 @@ export function PullToRefresh({ onRefresh, children }: PullToRefreshProps) {
   const rotation = pullDistance * 3;
 
   return (
-    <div ref={containerRef} className="relative min-h-[100dvh] overflow-y-auto overscroll-none">
+    <div ref={containerRef} className="relative">
       <div
         className="absolute top-0 left-0 right-0 flex justify-center z-10 pointer-events-none"
         style={{

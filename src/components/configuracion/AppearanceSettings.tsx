@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { Check, Monitor, Moon, Sun } from "lucide-react";
 import {
   THEMES,
+  DEFAULT_THEME_ID,
   THEME_GROUPS,
   applyThemeVars,
   getTheme,
@@ -22,7 +23,7 @@ const MODES = [
 export function AppearanceSettings() {
   const { theme, setTheme } = useTheme();
   const [paletteId, setPaletteId] = useState<string>(() =>
-    typeof window === "undefined" ? "esmeralda" : loadThemeId()
+    typeof window === "undefined" ? DEFAULT_THEME_ID : loadThemeId()
   );
 
   useEffect(() => {
