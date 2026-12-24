@@ -14,20 +14,19 @@ export function PushManager() {
       onClick={isSubscribed ? unsubscribe : subscribe}
       disabled={loading}
       title={isSubscribed ? "Desactivar notificaciones" : "Activar notificaciones"}
-      className={`flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-200 shrink-0 ${
+      aria-label={isSubscribed ? "Desactivar notificaciones" : "Activar notificaciones"}
+      className={`pressable flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ${
         loading
-          ? "animate-pulse bg-muted text-muted-foreground"
+          ? "animate-pulse text-muted-foreground"
           : isSubscribed
-            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25"
-            : "bg-red-500/15 text-red-500 dark:text-red-400 hover:bg-red-500/25"
+            ? "text-primary hover:bg-foreground/5"
+            : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
       }`}
     >
-      {loading ? (
-        <Bell className="h-4 w-4" />
-      ) : isSubscribed ? (
-        <BellOff className="h-4 w-4" />
+      {isSubscribed || loading ? (
+        <Bell className="h-5 w-5" strokeWidth={1.8} />
       ) : (
-        <Bell className="h-4 w-4" />
+        <BellOff className="h-5 w-5" strokeWidth={1.8} />
       )}
     </button>
   );

@@ -10,11 +10,15 @@ import { TableSkeleton } from "@/components/ui/skeleton";
 import { getAccounts } from "@/lib/actions/accounts";
 import { getSubscriptions } from "@/lib/actions/subscriptions";
 import type { Account, Subscription } from "@/types";
+import { PageTitle } from "@/components/shared/PageTitle";
+import { cachedFetch, peek } from "@/lib/client-cache";
 
 export default function CuentasPage() {
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [accounts, setAccounts] = useState<Account[]>(() => peek<Account[]>("accounts") ?? []);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>(
+    () => peek<Subscription[]>("subscriptions") ?? []
+  );
+  const [loading, setLoading] = useState(() => !(peek("accounts") && peek("subscriptions")));
   const [formOpen, setFormOpen] = useState(false);
   const [filterPlataforma, setFilterPlataforma] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -22,8 +26,8 @@ export default function CuentasPage() {
   const loadData = async (background = false) => {
     if (!background) setLoading(true);
     const [accountsData, subsData] = await Promise.all([
-      getAccounts(),
-      getSubscriptions(),
+      cachedFetch("accounts", getAccounts),
+      cachedFetch("subscriptions", getSubscriptions),
     ]);
     setAccounts(accountsData);
     setSubscriptions(subsData);
@@ -32,7 +36,7 @@ export default function CuentasPage() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getAccounts(), getSubscriptions()]).then(
+    Promise.all([cachedFetch("accounts", getAccounts), cachedFetch("subscriptions", getSubscriptions)]).then(
       ([accountsData, subsData]) => {
         if (cancelled) return;
         setAccounts(accountsData);
@@ -64,13 +68,10 @@ export default function CuentasPage() {
   return (
     <div className="space-y-6 pb-4">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground tracking-tight">Cuentas</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Gestiona tus cuentas de streaming</p>
-      </div>
+      <PageTitle title="Cuentas" subtitle="Gestiona tus cuentas de streaming" />
 
       {/* Streaming accounts summary card */}
-      <div className="rounded-2xl p-5 bg-card border border-border/50 transition-all duration-300 hover:shadow-lg flex items-center justify-between">
+      <div className="rounded-2xl p-5 bg-card shadow-card transition-all duration-300 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10">
             <Tv className="h-5 w-5 text-blue-500 dark:text-blue-400" />

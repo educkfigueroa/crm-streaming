@@ -1,7 +1,7 @@
-"use server";
+import "server-only";
 
 import webPush from "web-push";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, type SupabaseServerClient } from "@/lib/supabase/server";
 import { formatDateOnly, todayDateOnly } from "@/lib/utils";
 
 const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!;
@@ -16,7 +16,7 @@ if (vapidPublicKey && vapidPrivateKey) {
 }
 
 async function broadcastPush(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  supabase: SupabaseServerClient,
   payload: string
 ): Promise<{ success: boolean; sent?: number; error?: string }> {
   const { data: subscriptions, error } = await supabase
@@ -59,7 +59,7 @@ export async function sendExpirationNotification(
   daysBefore: number = 2
 ): Promise<{ success: boolean; sent?: number; error?: string }> {
   try {
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
     const diaStr = formatDateOnly(fechaVencimiento, "es-PE", {
       day: "numeric",
@@ -88,7 +88,7 @@ export async function scheduleExpiredReminder(): Promise<{
   error?: string;
 }> {
   try {
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
     const { count, error } = await supabase
       .from("subscriptions")
@@ -108,7 +108,7 @@ export async function scheduleExpiredReminder(): Promise<{
     const payload = JSON.stringify({
       title: "🔴 Recordatorio de vencimientos",
       body: `Tienes ${expired} ${expired === 1 ? "suscripción vencida" : "suscripciones vencidas"} 📅😱 ¡Revísalas y renueva hoy!`,
-      url: "/",
+      url: "/?asistente=hoy",
       tag: "expired-reminder",
       icon: "/gstreaming.png",
     });
@@ -132,7 +132,7 @@ export async function scheduleExpirationNotifications(): Promise<{
   error?: string;
 }> {
   try {
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
     const hoyStr = todayDateOnly();
     const limite = new Date();

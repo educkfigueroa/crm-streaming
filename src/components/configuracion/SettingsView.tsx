@@ -8,18 +8,12 @@ import {
 import { AppearanceSettings } from "./AppearanceSettings";
 import { NotificationSettings } from "./NotificationSettings";
 import { DataSettings } from "./DataSettings";
+import { PageTitle } from "@/components/shared/PageTitle";
 
 export function SettingsView() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gradient tracking-tight">
-          Configuración
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground font-light">
-          Personaliza la apariencia y las preferencias del CRM
-        </p>
-      </div>
+      <PageTitle title="Configuración" subtitle="Apariencia y preferencias del CRM" />
 
       <Card>
         <CardHeader>

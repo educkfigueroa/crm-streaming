@@ -12,13 +12,17 @@ import { getSubscriptions } from "@/lib/actions/subscriptions";
 import { getClients } from "@/lib/actions/clients";
 import { calcularEstado } from "@/lib/utils";
 import type { SubscriptionWithDetails, Client } from "@/types";
+import { PageTitle } from "@/components/shared/PageTitle";
+import { cachedFetch, peek } from "@/lib/client-cache";
 
 function SuscripcionesContent() {
   const searchParams = useSearchParams();
   const clienteId = searchParams.get("cliente");
 
-  const [subscriptions, setSubscriptions] = useState<SubscriptionWithDetails[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [subscriptions, setSubscriptions] = useState<SubscriptionWithDetails[]>(
+    () => peek<SubscriptionWithDetails[]>("subscriptions") ?? []
+  );
+  const [loading, setLoading] = useState(() => !peek("subscriptions"));
   const [formOpen, setFormOpen] = useState(false);
   const [filteredClient, setFilteredClient] = useState<Client | null>(null);
   const [filterEstado, setFilterEstado] = useState<string>("all");
@@ -27,14 +31,14 @@ function SuscripcionesContent() {
 
   const loadSubscriptions = async (background = false) => {
     if (!background) setLoading(true);
-    const data = await getSubscriptions();
+    const data = await cachedFetch("subscriptions", getSubscriptions);
     setSubscriptions(data);
     if (!background) setLoading(false);
   };
 
   useEffect(() => {
     let cancelled = false;
-    getSubscriptions().then((data) => {
+    cachedFetch("subscriptions", getSubscriptions).then((data) => {
       if (cancelled) return;
       setSubscriptions(data);
       setLoading(false);
@@ -47,7 +51,7 @@ function SuscripcionesContent() {
   useEffect(() => {
     if (!clienteId) return;
     let cancelled = false;
-    getClients().then((clients) => {
+    cachedFetch("clients", getClients).then((clients) => {
       if (cancelled) return;
       const client = clients.find((c) => c.id === clienteId);
       setFilteredClient(client || null);
@@ -109,14 +113,14 @@ function SuscripcionesContent() {
     <SubscriptionsRefresh>
       <div className="space-y-6 pb-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground tracking-tight">Suscripciones</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {displayClient
+          <PageTitle
+            title="Suscripciones"
+            subtitle={
+              displayClient
                 ? `Suscripciones de ${displayClient.nombre_completo}`
-                : "Perfiles asignados a clientes"}
-            </p>
-          </div>
+                : "Perfiles asignados a clientes"
+            }
+          />
           <Button
             onClick={() => setFormOpen(true)}
             className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-medium shadow-lg transition-all duration-200 hover:scale-[1.02] self-start sm:self-auto"

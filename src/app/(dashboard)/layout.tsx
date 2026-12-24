@@ -1,8 +1,10 @@
 import { Sidebar } from "@/components/shared/Sidebar";
 import { Header } from "@/components/shared/Header";
-import { SidebarProvider } from "@/components/shared/SidebarContext";
-import { SwipeSidebar } from "@/components/shared/SwipeSidebar";
-import { ViewTransition } from "react";
+import { TabBar } from "@/components/shared/TabBar";
+import { PageTitleProvider } from "@/components/shared/PageTitle";
+import { MotionProvider } from "@/components/shared/MotionProvider";
+import { AssistantPanel } from "@/components/assistant/AssistantPanel";
+import { Suspense, ViewTransition } from "react";
 import { ServiceWorkerRegistrar } from "@/components/notifications/ServiceWorkerRegistrar";
 import { PushPermissionDialog } from "@/components/notifications/PushPermissionDialog";
 import { Toaster } from "@/components/ui/sonner";
@@ -13,15 +15,18 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
-      <ServiceWorkerRegistrar />
-      <PushPermissionDialog />
-      <SwipeSidebar>
-        <div className="flex h-screen overflow-hidden bg-background">
+    <MotionProvider>
+      <PageTitleProvider>
+        <ServiceWorkerRegistrar />
+        <PushPermissionDialog />
+        <div className="flex h-dvh overflow-hidden bg-background">
           <Sidebar />
-          <div className="flex flex-1 flex-col overflow-hidden">
+          <div
+            id="app-scroll"
+            className="scrollable relative flex flex-1 flex-col overflow-y-auto overscroll-contain"
+          >
             <Header />
-            <main className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8 pb-28 sm:pb-20 lg:pb-14 scrollable">
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-1 pb-[calc(9.5rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
               <ViewTransition
                 enter={{
                   "nav-forward": "nav-forward",
@@ -40,8 +45,12 @@ export default function DashboardLayout({
             </main>
           </div>
         </div>
-      </SwipeSidebar>
-      <Toaster position="bottom-right" richColors />
-    </SidebarProvider>
+        <TabBar />
+      <Suspense fallback={null}>
+        <AssistantPanel />
+      </Suspense>
+        <Toaster position="top-center" richColors />
+      </PageTitleProvider>
+    </MotionProvider>
   );
 }

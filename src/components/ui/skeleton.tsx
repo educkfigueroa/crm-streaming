@@ -15,7 +15,7 @@ export function SubscriptionSkeleton() {
       {Array.from({ length: 5 }).map((_, i) => (
         <div
           key={i}
-          className="flex items-center gap-4 rounded-xl p-3 bg-card border border-border animate-fade-in-up"
+          className="flex items-center gap-4 rounded-xl p-3 bg-card shadow-card animate-fade-in-up"
           style={{ animationDelay: `${i * 0.05}s` }}
         >
           <Skeleton className="h-5 w-16 shrink-0" />
@@ -44,7 +44,7 @@ export function DashboardSkeleton() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="rounded-xl p-5 bg-card border border-border animate-fade-in-up"
+            className="rounded-xl p-5 bg-card shadow-card animate-fade-in-up"
             style={{ animationDelay: `${i * 0.08}s` }}
           >
             <Skeleton className="h-3 w-20 mb-3" />
@@ -53,7 +53,7 @@ export function DashboardSkeleton() {
           </div>
         ))}
       </div>
-      <div className="rounded-xl p-6 bg-card border border-border">
+      <div className="rounded-xl p-6 bg-card shadow-card">
         <Skeleton className="h-5 w-40 mb-4" />
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -67,7 +67,7 @@ export function DashboardSkeleton() {
 
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="rounded-2xl bg-card border border-border overflow-hidden">
+    <div className="rounded-2xl bg-card shadow-card overflow-hidden">
       <div className="hidden md:block">
         {Array.from({ length: rows }).map((_, i) => (
           <div

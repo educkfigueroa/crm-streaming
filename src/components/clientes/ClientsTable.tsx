@@ -152,7 +152,7 @@ export function ClientsTable({ clients, onDataChange }: ClientsTableProps) {
 
   if (optimisticClients.length === 0) {
     return (
-      <div className="rounded-xl p-10 text-center bg-card border border-border">
+      <div className="rounded-xl p-10 text-center bg-card shadow-card">
         <p className="text-muted-foreground">No hay clientes registrados.</p>
         <p className="text-sm text-muted-foreground mt-1">
           Agrega un nuevo cliente para comenzar.
@@ -170,7 +170,7 @@ export function ClientsTable({ clients, onDataChange }: ClientsTableProps) {
           return (
             <div
               key={`card-${client.id}`}
-              className="rounded-xl p-2.5 bg-card border border-border flex items-center justify-between gap-2"
+              className="rounded-xl p-2.5 bg-card shadow-card flex items-center justify-between gap-2"
             >
               <div className="flex items-center gap-1.5 min-w-0">
                 <button
@@ -234,7 +234,7 @@ export function ClientsTable({ clients, onDataChange }: ClientsTableProps) {
       </div>
 
       {/* Desktop table layout */}
-      <div className="hidden md:block rounded-xl overflow-hidden bg-card border border-border">
+      <div className="hidden md:block rounded-xl overflow-hidden bg-card shadow-card">
         <Table>
           <TableHeader>
             <TableRow className="border-b border-border hover:bg-transparent">

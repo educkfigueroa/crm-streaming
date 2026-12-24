@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { calcularEstado, parseDateOnly } from "@/lib/utils";
+import { addDaysDateOnly, calcularEstado, parseDateOnly, todayDateOnly } from "@/lib/utils";
 import type { DashboardStats, SubscriptionWithDetails } from "@/types";
 
 export async function getDashboardStats(): Promise<DashboardStats> {
@@ -213,5 +213,45 @@ export async function getFinancialSummary(): Promise<FinancialSummary> {
     gananciaTotal: Math.round(gananciaTotal * 100) / 100,
     gananciaNeta: Math.round(gananciaNeta * 100) / 100,
     margen,
+  };
+}
+
+export interface TodayAgenda {
+  vencidas: SubscriptionWithDetails[];
+  hoy: SubscriptionWithDetails[];
+  proximas: SubscriptionWithDetails[];
+}
+
+/**
+ * Lo que hay que atender hoy: vencidas (sin renovar), las que vencen hoy y las de
+ * los próximos 7 días. Fechas en la zona horaria del negocio.
+ */
+export async function getTodayAgenda(): Promise<TodayAgenda> {
+  const supabase = await createClient();
+  const today = todayDateOnly();
+  const in7 = addDaysDateOnly(today, 7);
+
+  const { data, error } = await supabase
+    .from("subscriptions")
+    .select(`
+      *,
+      clients (id, nombre_completo, alias, whatsapp),
+      accounts (id, plataforma, correo, usuario_xtream, url_server, servidor_xtream)
+    `)
+    .lte("fecha_vencimiento", in7)
+    .neq("estado", "Suspendido")
+    .order("fecha_vencimiento", { ascending: true })
+    .limit(200);
+
+  if (error) {
+    console.error("Error fetching today agenda:", error);
+    return { vencidas: [], hoy: [], proximas: [] };
+  }
+
+  const subs = data as unknown as SubscriptionWithDetails[];
+  return {
+    vencidas: subs.filter((s) => s.fecha_vencimiento < today).reverse(),
+    hoy: subs.filter((s) => s.fecha_vencimiento === today),
+    proximas: subs.filter((s) => s.fecha_vencimiento > today),
   };
 }

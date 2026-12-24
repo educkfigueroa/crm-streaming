@@ -26,10 +26,10 @@ export function StatsCards({ stats, revenueData = [] }: StatsCardsProps) {
       title: "Clientes",
       value: stats.totalClientes,
       icon: Users,
-      color: "text-purple-500 dark:text-purple-400",
-      iconBg: "bg-purple-500/10",
-      accent: "from-purple-500/20 to-transparent",
-      shadow: "shadow-purple-500/5",
+      color: "text-blue-500 dark:text-blue-400",
+      iconBg: "bg-blue-500/10",
+      accent: "from-blue-500/20 to-transparent",
+      shadow: "shadow-blue-500/5",
       sparkColor: "#a855f7",
       href: "/clientes",
     },
@@ -63,7 +63,7 @@ export function StatsCards({ stats, revenueData = [] }: StatsCardsProps) {
         <Link
           key={card.title}
           href={card.href}
-          className={`group relative overflow-hidden rounded-2xl p-4 sm:p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:${card.shadow} bg-card border border-border/50 card-3d animate-fade-in-up animate-stagger-${Math.min(i + 1, 8)}`}
+          className={`group relative overflow-hidden rounded-2xl p-4 sm:p-6 transition-all duration-300 hover:scale-[1.02] hover:${card.shadow} bg-card shadow-card card-3d animate-fade-in-up animate-stagger-${Math.min(i + 1, 8)}`}
         >
           <div className={`absolute inset-0 bg-gradient-to-br ${card.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
           <div className="relative flex items-center justify-between">

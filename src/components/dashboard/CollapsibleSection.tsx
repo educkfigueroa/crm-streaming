@@ -22,7 +22,7 @@ export function CollapsibleSection({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="rounded-2xl p-5 sm:p-6 bg-card border border-border/50 transition-all duration-300 hover:shadow-lg">
+    <div className="rounded-2xl bg-card p-5 shadow-card sm:p-6">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}

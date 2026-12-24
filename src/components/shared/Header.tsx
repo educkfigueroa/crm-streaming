@@ -1,36 +1,60 @@
 "use client";
 
-import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Settings } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { ModeToggle } from "@/components/mode-toggle";
 import { PushManager } from "@/components/notifications/PushManager";
 import { GlobalSearch } from "./GlobalSearch";
-import { useSidebar } from "./SidebarContext";
+import { usePageTitle } from "./PageTitle";
+import { SETTINGS_NAV, isActive, transitionFor } from "./nav";
 
+/**
+ * Barra superior translúcida. Muestra el título en pequeño cuando el título
+ * grande de la página ya salió de la pantalla.
+ */
 export function Header() {
-  const { toggle } = useSidebar();
+  const pathname = usePathname();
+  const { title, collapsed } = usePageTitle();
+  const onSettings = isActive(pathname, SETTINGS_NAV.href);
 
   return (
     <header
-      style={{ viewTransitionName: "site-header" }}
-      className="flex h-16 shrink-0 items-center justify-between px-4 sm:px-6 lg:px-8 border-b border-border/50 glass-strong sticky top-0 z-10"
+      style={{ viewTransitionName: "site-header", paddingTop: "var(--safe-top, 0px)" }}
+      className={cn(
+        "material-bar sticky top-0 z-30 shrink-0 transition-shadow duration-200",
+        collapsed && "hairline-b"
+      )}
     >
-      <div className="flex items-center gap-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-9 w-9 md:hidden text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-300"
-          onClick={toggle}
+      <div className="relative flex h-12 items-center justify-end gap-1.5 px-3 sm:h-14 sm:px-6 lg:px-8">
+        <span
+          aria-hidden={!collapsed}
+          className={cn(
+            "pointer-events-none absolute inset-x-0 text-center text-headline text-foreground transition-all duration-200 md:left-6 md:right-auto md:text-left",
+            collapsed ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
+          )}
         >
-          <Menu className="h-5 w-5" />
-        </Button>
-        <h2 className="text-lg font-bold text-foreground tracking-tight">Panel de Control</h2>
-      </div>
+          {title}
+        </span>
 
-      <div className="flex items-center gap-3">
-        <GlobalSearch />
-        <PushManager />
-        <ModeToggle />
+        <div className="relative flex items-center gap-1">
+          <GlobalSearch />
+          <PushManager />
+          <ModeToggle />
+          <Link
+            href={SETTINGS_NAV.href}
+            transitionTypes={transitionFor(pathname, SETTINGS_NAV.href)}
+            aria-label="Configuración"
+            aria-current={onSettings ? "page" : undefined}
+            className={cn(
+              "pressable flex h-9 w-9 items-center justify-center rounded-full md:hidden",
+              onSettings ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <Settings className="h-5 w-5" strokeWidth={1.8} />
+          </Link>
+        </div>
       </div>
     </header>
   );

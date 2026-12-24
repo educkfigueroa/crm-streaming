@@ -15,14 +15,21 @@ export interface Palette {
   accent: string;
   accent2: string;
   accentInk: string;
+  /** Color del texto sobre el acento. Si falta, se calcula por luminancia. */
+  onAccent?: string;
   light: ThemeTokens;
   dark: ThemeTokens;
 }
 
-export const DEFAULT_THEME_ID = "esmeralda";
-export const THEME_STORAGE_KEY = "crm-theme";
+export const DEFAULT_THEME_ID = "apple";
+// v2: con el rediseño estilo Apple todos arrancan en la paleta nueva.
+export const THEME_STORAGE_KEY = "crm-theme-v2";
 
 export const THEMES: Palette[] = [
+  // Colores de sistema de iOS/macOS: fondos agrupados, grises por capas y negro real en oscuro.
+  { group: "Apple", id: "apple", name: "Apple", accent: "#34c759", accent2: "#0a84ff", accentInk: "#248a3d", onAccent: "#ffffff",
+    light: { bg: "#f2f2f7", panel: "#ffffff", panel2: "#e9e9ee", border: "#d8d8de", borderSoft: "#e5e5ea", text: "#1d1d1f", muted: "#6e6e73" },
+    dark: { bg: "#000000", panel: "#1c1c1e", panel2: "#2c2c2e", border: "#38383a", borderSoft: "#2c2c2e", text: "#f5f5f7", muted: "#8e8e93" } },
   { group: "Elegida", id: "esmeralda", name: "Esmeralda", accent: "#10b981", accent2: "#06b6d4", accentInk: "#047857",
     light: { bg: "#eaf5ef", panel: "#ffffff", panel2: "#e0eee6", border: "#bfd6c9", borderSoft: "#d9e7de", text: "#0c1f16", muted: "#4a5c52" },
     dark: { bg: "#0c1017", panel: "#121722", panel2: "#161d29", border: "#1f2836", borderSoft: "#1a2331", text: "#e6e9ef", muted: "#94a0b3" } },
@@ -63,6 +70,7 @@ export const THEMES_INDEX: Record<string, Palette> = Object.fromEntries(
 );
 
 export const THEME_GROUPS = [
+  "Apple",
   "Elegida",
   "Serias",
   "Casuales",
@@ -109,7 +117,7 @@ export function applyThemeVars(root: HTMLElement, palette: Palette): void {
   set("--t-accent2", palette.accent2);
   set("--t-accent-deep", shade(palette.accent, -14));
   set("--t-accent2-deep", shade(palette.accent2, -12));
-  set("--t-on-accent", onAccent(palette.accent));
+  set("--t-on-accent", palette.onAccent || onAccent(palette.accent));
   set("--t-bg-light", palette.light.bg);
   set("--t-panel-light", palette.light.panel);
   set("--t-panel2-light", palette.light.panel2);
@@ -153,6 +161,7 @@ window.__THEME_DATA__ = ${JSON.stringify({
     id: t.id,
     accent: t.accent,
     accent2: t.accent2,
+    onAccent: t.onAccent,
     light: t.light,
     dark: t.dark,
   })),
@@ -192,7 +201,7 @@ window.__THEME_DATA__ = ${JSON.stringify({
   st.setProperty("--t-accent2", t.accent2);
   st.setProperty("--t-accent-deep", sh(t.accent, -14));
   st.setProperty("--t-accent2-deep", sh(t.accent2, -12));
-  st.setProperty("--t-on-accent", lum(t.accent) > 0.55 ? "#0b0b0f" : "#ffffff");
+  st.setProperty("--t-on-accent", t.onAccent || (lum(t.accent) > 0.55 ? "#0b0b0f" : "#ffffff"));
   st.setProperty("--t-bg-light", t.light.bg);
   st.setProperty("--t-panel-light", t.light.panel);
   st.setProperty("--t-panel2-light", t.light.panel2);

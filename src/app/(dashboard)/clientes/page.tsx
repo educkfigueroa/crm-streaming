@@ -8,22 +8,24 @@ import { ClientForm } from "@/components/clientes/ClientForm";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { getClients } from "@/lib/actions/clients";
 import type { Client } from "@/types";
+import { PageTitle } from "@/components/shared/PageTitle";
+import { cachedFetch, peek } from "@/lib/client-cache";
 
 export default function ClientesPage() {
-  const [clients, setClients] = useState<Client[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [clients, setClients] = useState<Client[]>(() => peek<Client[]>("clients") ?? []);
+  const [loading, setLoading] = useState(() => !peek("clients"));
   const [formOpen, setFormOpen] = useState(false);
 
   const loadClients = async (background = false) => {
     if (!background) setLoading(true);
-    const data = await getClients();
+    const data = await cachedFetch("clients", getClients);
     setClients(data);
     if (!background) setLoading(false);
   };
 
   useEffect(() => {
     let cancelled = false;
-    getClients().then((data) => {
+    cachedFetch("clients", getClients).then((data) => {
       if (cancelled) return;
       setClients(data);
       setLoading(false);
@@ -56,10 +58,7 @@ export default function ClientesPage() {
   return (
     <div className="space-y-6 pb-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">Clientes</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Directorio de clientes</p>
-        </div>
+        <PageTitle title="Clientes" subtitle="Directorio de clientes" />
         <div className="flex items-center gap-2">
           <Button
             variant="outline"

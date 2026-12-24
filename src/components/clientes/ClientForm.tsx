@@ -109,8 +109,8 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
       <DialogContent className="max-w-lg bg-popover border border-border">
         <DialogHeader className="pb-2">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-500/15">
-              <User className="h-5 w-5 text-purple-400" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 border border-blue-500/15">
+              <User className="h-5 w-5 text-blue-400" />
             </div>
             <div>
               <DialogTitle className="text-foreground text-lg font-semibold">
@@ -134,7 +134,7 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
           )}
 
           <div className="rounded-xl p-5 space-y-4 bg-accent/30 border border-border">
-            <div className="flex items-center gap-2 text-purple-400">
+            <div className="flex items-center gap-2 text-blue-400">
               <User className="h-4 w-4" />
               <span className="text-sm font-medium">Información personal</span>
             </div>
@@ -146,7 +146,7 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
                 defaultValue={client?.nombre_completo || ""}
                 placeholder="Nombre del cliente"
                 required
-                className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-purple-500/30 focus:ring-purple-500/10"
+                className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500/30 focus:ring-blue-500/10"
               />
             </div>
 
@@ -156,7 +156,7 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
                 name="alias"
                 defaultValue={client?.alias || ""}
                 placeholder="Nombre para el perfil (ej: Juan)"
-                className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-purple-500/30 focus:ring-purple-500/10"
+                className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500/30 focus:ring-blue-500/10"
               />
               <p className="text-xs text-muted-foreground">Se usa automáticamente como nombre de perfil al crear suscripciones</p>
             </div>
@@ -170,7 +170,7 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
                     onClick={() => setDropdownOpen(!dropdownOpen)}
                     className={cn(
                       "flex items-center gap-1.5 h-11 px-3 rounded-xl bg-background border border-border text-sm font-medium text-foreground transition-colors hover:bg-accent/50 min-w-[100px]",
-                      "focus:outline-none focus:ring-2 focus:ring-purple-500/15 focus:border-purple-500/20"
+                      "focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500/20"
                     )}
                   >
                     <span>{selectedCountry.flag}</span>
@@ -209,7 +209,7 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
                   value={localNumber}
                   onChange={(e) => setLocalNumber(e.target.value.replace(/\D/g, ""))}
                   placeholder="999 999 999"
-                  className="flex-1 h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-purple-500/30 focus:ring-purple-500/10 font-mono"
+                  className="flex-1 h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500/30 focus:ring-blue-500/10 font-mono"
                 />
               </div>
               <input type="hidden" name="whatsapp" value={fullPhone} />
@@ -226,7 +226,7 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
               defaultValue={client?.notas || ""}
               placeholder="Notas adicionales sobre el cliente..."
               rows={3}
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-500/15 focus:border-purple-500/20 resize-none"
+              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500/20 resize-none"
             />
           </div>
 

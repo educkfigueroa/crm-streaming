@@ -82,9 +82,10 @@ export function GlobalSearch() {
         size="icon"
         onClick={() => setOpen(true)}
         title="Buscar (/)"
-        className="text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-300"
+        aria-label="Buscar"
+        className="h-9 w-9 rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
       >
-        <Search className="h-5 w-5" />
+        <Search className="h-5 w-5" strokeWidth={1.8} />
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -194,7 +195,7 @@ export function GlobalSearch() {
                         onClick={() => goTo(`/cuentas`)}
                         className="w-full flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-foreground hover:bg-accent transition-colors text-left"
                       >
-                        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-purple-500/10 text-purple-500 dark:text-purple-400 shrink-0">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-500/10 text-blue-500 dark:text-blue-400 shrink-0">
                           <Tv className="h-3.5 w-3.5" />
                         </span>
                         <span className="font-medium truncate">{plataforma}</span>

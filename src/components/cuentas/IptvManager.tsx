@@ -90,7 +90,7 @@ export function IptvManager({ accounts, onUpdate }: IptvManagerProps) {
   };
 
   return (
-    <div className="rounded-2xl p-6 bg-card border border-border">
+    <div className="rounded-2xl p-6 bg-card shadow-card">
       <div className="flex items-center gap-3 mb-4">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10">
           <Radio className="h-5 w-5 text-blue-500 dark:text-blue-400" />

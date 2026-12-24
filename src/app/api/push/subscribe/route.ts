@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
+import { hasValidSession } from "@/lib/session";
 import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
+    if (!(await hasValidSession())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const ip = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "anonymous";
     const { allowed } = rateLimit(`push:${ip}`, { windowMs: 60000, maxRequests: 10 });
     if (!allowed) {
@@ -16,7 +20,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid subscription" }, { status: 400 });
     }
 
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
     const { error } = await supabase.from("push_subscriptions").upsert(
       {

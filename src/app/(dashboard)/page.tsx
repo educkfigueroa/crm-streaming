@@ -1,80 +1,116 @@
-import { getDashboardStats, getExpiringSoon, getMonthlyRevenue, getFinancialSummary, getCalendarSubscriptions, getExpiredSubscriptions } from "@/lib/actions/dashboard";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import {
+  getDashboardStats,
+  getMonthlyRevenue,
+  getFinancialSummary,
+  getCalendarSubscriptions,
+  getTodayAgenda,
+} from "@/lib/actions/dashboard";
 import { StatsCards } from "@/components/dashboard/StatsCards";
-import { ExpiringSoon } from "@/components/dashboard/ExpiringSoon";
-import { RevenueChart } from "@/components/dashboard/RevenueChart";
-import { StatusPieChart } from "@/components/dashboard/StatusPieChart";
+import { RevenueChart, StatusPieChart } from "@/components/dashboard/LazyCharts";
 import { ExpirationCalendar } from "@/components/dashboard/ExpirationCalendar";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
 import { DashboardRefresh } from "@/components/dashboard/DashboardRefresh";
-import { Calendar, PieChart, ListOrdered, AlertTriangle } from "lucide-react";
+import { TodayAgenda } from "@/components/hoy/TodayAgenda";
+import { PageTitle } from "@/components/shared/PageTitle";
+import { formatDateOnly, todayDateOnly } from "@/lib/utils";
+import { Calendar, PieChart } from "lucide-react";
 
-export default async function DashboardPage() {
-  const [stats, expiringSoon, monthlyRevenue, financial, calendarSubs, expiredSubs] = await Promise.all([
+async function AgendaSection() {
+  const agenda = await getTodayAgenda();
+  return <TodayAgenda agenda={agenda} />;
+}
+
+async function SummarySection() {
+  const [stats, monthlyRevenue, financial, calendarSubs] = await Promise.all([
     getDashboardStats(),
-    getExpiringSoon(),
     getMonthlyRevenue(),
     getFinancialSummary(),
     getCalendarSubscriptions(),
-    getExpiredSubscriptions(),
   ]);
-
   const revenueSparkline = monthlyRevenue.map((d) => d.total);
 
   return (
-    <DashboardRefresh>
-      <div className="space-y-6 sm:space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-gradient tracking-tight">Dashboard</h1>
-        <p className="mt-1 text-sm text-muted-foreground font-light">Vista general de tu negocio</p>
-      </div>
+    <>
+      <section aria-label="Resumen" className="space-y-3">
+        <h2 className="text-title-2 text-foreground">Resumen</h2>
+        <StatsCards stats={stats} revenueData={revenueSparkline} />
+      </section>
 
-      <StatsCards stats={stats} revenueData={revenueSparkline} />
+      <RevenueChart data={monthlyRevenue} financial={financial} />
 
       <CollapsibleSection
-        title="Calendario de Vencimientos"
-        subtitle="Vista mensual con vencimientos y cuentas vencidas"
+        title="Calendario de vencimientos"
+        subtitle="Vista mensual"
         icon={<Calendar className="h-5 w-5 text-amber-500 dark:text-amber-400" />}
+        defaultOpen={false}
       >
         <ExpirationCalendar subscriptions={calendarSubs} />
       </CollapsibleSection>
 
-      <RevenueChart data={monthlyRevenue} financial={financial} />
+      <CollapsibleSection
+        title="Estado de suscripciones"
+        subtitle="Distribución actual"
+        icon={<PieChart className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />}
+        defaultOpen={false}
+      >
+        <StatusPieChart
+          activas={stats.suscripcionesActivas}
+          porVencer={stats.porVencer}
+          vencidas={stats.vencidas}
+        />
+      </CollapsibleSection>
+    </>
+  );
+}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <CollapsibleSection
-          title="Estado de Suscripciones"
-          subtitle="Distribución actual"
-          icon={<PieChart className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />}
-          defaultOpen={false}
-        >
-          <StatusPieChart
-            activas={stats.suscripcionesActivas}
-            porVencer={stats.porVencer}
-            vencidas={stats.vencidas}
-          />
-        </CollapsibleSection>
-
-        <CollapsibleSection
-          title="Próximos Vencimientos"
-          subtitle={`${expiringSoon.length} suscripciones por vencer`}
-          icon={<ListOrdered className="h-5 w-5 text-blue-500 dark:text-blue-400" />}
-          defaultOpen={false}
-        >
-          <ExpiringSoon subscriptions={expiringSoon} />
-        </CollapsibleSection>
-      </div>
-
-      {expiredSubs.length > 0 && (
-        <CollapsibleSection
-          title="Vencidas"
-          subtitle={`${expiredSubs.length} suscripciones vencidas que requieren atención`}
-          icon={<AlertTriangle className="h-5 w-5 text-red-500 dark:text-red-400" />}
-          defaultOpen={false}
-        >
-          <ExpiringSoon subscriptions={expiredSubs} />
-        </CollapsibleSection>
-      )}
+function AgendaSkeleton() {
+  return (
+    <div className="space-y-5" aria-hidden>
+      <div className="skeleton h-5 w-56" />
+      <div className="skeleton h-4 w-28" />
+      <div className="skeleton h-[180px] w-full rounded-2xl" />
     </div>
+  );
+}
+
+function SummarySkeleton() {
+  return (
+    <div className="space-y-3" aria-hidden>
+      <div className="skeleton h-7 w-32" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="skeleton h-[108px] rounded-2xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default async function TodayPage() {
+  // La fecha de hoy depende de la petición: nunca se prerenderiza en el build.
+  await connection();
+  const fecha = formatDateOnly(todayDateOnly(), "es-PE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+
+  return (
+    <DashboardRefresh>
+      <div className="space-y-8">
+        <PageTitle title="Hoy" subtitle={fecha.charAt(0).toUpperCase() + fecha.slice(1)} />
+
+        {/* La agenda llega primero; el resumen y los gráficos se transmiten después. */}
+        <Suspense fallback={<AgendaSkeleton />}>
+          <AgendaSection />
+        </Suspense>
+
+        <Suspense fallback={<SummarySkeleton />}>
+          <SummarySection />
+        </Suspense>
+      </div>
     </DashboardRefresh>
   );
 }

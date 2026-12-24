@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useActionState } from "react";
-import { createSubscription, updateSubscription } from "@/lib/actions/subscriptions";
+import { createSubscription, getSuggestedPrice, updateSubscription } from "@/lib/actions/subscriptions";
 import { getClients } from "@/lib/actions/clients";
 import { getAccounts } from "@/lib/actions/accounts";
 import { ESTADOS_SUSCRIPCION, MONEDA, getPlataformaByValue, hasPin } from "@/lib/constants";
@@ -319,7 +319,7 @@ export function SubscriptionForm({ open, onOpenChange, subscription, defaultClie
                     onClick={() => setPlatformType("iptv")}
                     className={`rounded-xl p-4 text-left transition-all duration-200 border ${
                       platformType === "iptv"
-                        ? "bg-purple-500/10 border-purple-500/30 text-foreground shadow-lg shadow-purple-500/5"
+                        ? "bg-blue-500/10 border-blue-500/30 text-foreground shadow-lg shadow-blue-500/5"
                         : "bg-background border-border text-muted-foreground hover:bg-accent"
                     }`}
                   >
@@ -335,8 +335,8 @@ export function SubscriptionForm({ open, onOpenChange, subscription, defaultClie
           </div>
 
           {platformType === "iptv" && !isEditing ? (
-            <div className="rounded-xl p-5 space-y-4 bg-purple-500/5 border border-purple-500/15">
-              <div className="flex items-center gap-2 text-purple-500 dark:text-purple-400">
+            <div className="rounded-xl p-5 space-y-4 bg-blue-500/5 border border-blue-500/15">
+              <div className="flex items-center gap-2 text-blue-500 dark:text-blue-400">
                 <Radio className="h-4 w-4" />
                 <span className="text-sm font-medium">Xtream Code</span>
               </div>
@@ -382,7 +382,7 @@ export function SubscriptionForm({ open, onOpenChange, subscription, defaultClie
                   onChange={(e) => updateProfile(0, "nombrePerfil", e.target.value)}
                   placeholder="Usuario Xtream"
                   required
-                  className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-purple-500/30 focus:ring-purple-500/10"
+                  className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500/30 focus:ring-blue-500/10"
                 />
               </div>
 
@@ -392,7 +392,7 @@ export function SubscriptionForm({ open, onOpenChange, subscription, defaultClie
                   value={profiles[0]?.pinPerfil || ""}
                   onChange={(e) => updateProfile(0, "pinPerfil", e.target.value)}
                   placeholder="Contraseña del usuario"
-                  className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-purple-500/30 focus:ring-purple-500/10"
+                  className="h-11 rounded-xl bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-blue-500/30 focus:ring-blue-500/10"
                 />
               </div>
             </div>
@@ -467,7 +467,23 @@ export function SubscriptionForm({ open, onOpenChange, subscription, defaultClie
                       <Label className="text-muted-foreground text-xs">Cuenta *</Label>
                       <Select
                         value={profile.cuentaId}
-                        onValueChange={(value) => updateProfile(index, "cuentaId", value ?? "")}
+                        onValueChange={(value) => {
+                          const cuentaId = value ?? "";
+                          updateProfile(index, "cuentaId", cuentaId);
+                          // Sugerir el precio habitual si aún no se escribió uno.
+                          if (cuentaId && !profiles[index]?.precio) {
+                            getSuggestedPrice(clienteId, cuentaId).then((price) => {
+                              if (price == null) return;
+                              setProfiles((prev) =>
+                                prev.map((p, i) =>
+                                  i === index && !p.precio && p.cuentaId === cuentaId
+                                    ? { ...p, precio: String(price) }
+                                    : p
+                                )
+                              );
+                            });
+                          }
+                        }}
                         required
                         disabled={!profile.platform}
                       >
@@ -552,7 +568,7 @@ export function SubscriptionForm({ open, onOpenChange, subscription, defaultClie
                     onClick={() => setPlatformType("iptv")}
                     className={`rounded-xl p-4 text-left transition-all duration-200 border ${
                       platformType === "iptv"
-                        ? "bg-purple-500/10 border-purple-500/30 text-foreground shadow-lg shadow-purple-500/5"
+                        ? "bg-blue-500/10 border-blue-500/30 text-foreground shadow-lg shadow-blue-500/5"
                         : "bg-background border-border text-muted-foreground hover:bg-accent"
                     }`}
                   >
@@ -566,8 +582,8 @@ export function SubscriptionForm({ open, onOpenChange, subscription, defaultClie
               </div>
 
               {platformType === "iptv" ? (
-                <div className="rounded-xl p-5 space-y-4 bg-purple-500/5 border border-purple-500/15">
-                  <div className="flex items-center gap-2 text-purple-500 dark:text-purple-400">
+                <div className="rounded-xl p-5 space-y-4 bg-blue-500/5 border border-blue-500/15">
+                  <div className="flex items-center gap-2 text-blue-500 dark:text-blue-400">
                     <Radio className="h-4 w-4" />
                     <span className="text-sm font-medium">Xtream Code</span>
                   </div>

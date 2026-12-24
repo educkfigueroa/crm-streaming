@@ -49,7 +49,7 @@ export function FilterBar({
   const hasActive = searchQuery.length > 0 || filterEstado !== "all" || filterPlataforma !== "all";
 
   return (
-    <div className="rounded-xl bg-card border border-border/50 overflow-hidden">
+    <div className="rounded-xl bg-card shadow-card overflow-hidden">
       <div className="flex flex-col gap-2.5 p-3">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />

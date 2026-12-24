@@ -1,8 +1,9 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { decryptAccount } from "@/lib/crypto";
 import type { Subscription, SubscriptionWithDetails } from "@/types";
-import { sendExpirationNotification } from "./push";
+import { sendExpirationNotification } from "@/lib/push-jobs";
 import { calcularEstado, isUUID, parseDateOnly, todayDateOnly } from "@/lib/utils";
 
 function addOneMonth(dateStr: string): string {
@@ -33,6 +34,7 @@ export async function getSubscriptions(): Promise<SubscriptionWithDetails[]> {
 
   const enriched = (data as unknown as SubscriptionWithDetails[]).map((sub) => ({
     ...sub,
+    accounts: sub.accounts ? decryptAccount(sub.accounts) : sub.accounts,
     estadoCalculado: calcularEstado(sub.fecha_vencimiento),
   }));
 
@@ -57,7 +59,8 @@ export async function getSubscription(id: string): Promise<SubscriptionWithDetai
     return null;
   }
 
-  return data as unknown as SubscriptionWithDetails;
+  const sub = data as unknown as SubscriptionWithDetails;
+  return { ...sub, accounts: sub.accounts ? decryptAccount(sub.accounts) : sub.accounts };
 }
 
 export async function createSubscription(
@@ -170,14 +173,19 @@ export async function updateSubscription(
 export async function renewSubscription(
   id: string,
   months: number = 1
-): Promise<{ error?: string; success?: boolean; newExpiry?: string }> {
+): Promise<{
+  error?: string;
+  success?: boolean;
+  newExpiry?: string;
+  previous?: RenewalSnapshot;
+}> {
   const supabase = await createClient();
 
   const today = todayDateOnly();
 
   const { data: currentSub } = await supabase
     .from("subscriptions")
-    .select("fecha_vencimiento")
+    .select("fecha_inicio, fecha_vencimiento, estado")
     .eq("id", id)
     .single();
 
@@ -202,7 +210,49 @@ export async function renewSubscription(
     return { error: "Error al renovar la suscripción" };
   }
 
-  return { success: true, newExpiry };
+  return {
+    success: true,
+    newExpiry,
+    previous: currentSub
+      ? {
+          fecha_inicio: currentSub.fecha_inicio,
+          fecha_vencimiento: currentSub.fecha_vencimiento,
+          estado: currentSub.estado,
+        }
+      : undefined,
+  };
+}
+
+export interface RenewalSnapshot {
+  fecha_inicio: string;
+  fecha_vencimiento: string;
+  estado: string;
+}
+
+/** Deshace una renovación devolviendo las fechas y el estado anteriores. */
+export async function undoRenewal(
+  id: string,
+  previous: RenewalSnapshot
+): Promise<{ error?: string; success?: boolean }> {
+  const supabase = await createClient();
+  const valid = /^\d{4}-\d{2}-\d{2}$/;
+  if (!valid.test(previous.fecha_inicio) || !valid.test(previous.fecha_vencimiento)) {
+    return { error: "Datos inválidos" };
+  }
+  const { error } = await supabase
+    .from("subscriptions")
+    .update({
+      fecha_inicio: previous.fecha_inicio,
+      fecha_vencimiento: previous.fecha_vencimiento,
+      estado: previous.estado,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+  if (error) {
+    console.error("Error undoing renewal:", error);
+    return { error: "No se pudo deshacer la renovación" };
+  }
+  return { success: true };
 }
 
 export async function deleteSubscription(
@@ -218,4 +268,45 @@ export async function deleteSubscription(
   }
 
   return { success: true };
+}
+
+/**
+ * Precio sugerido para un perfil nuevo: el último que pagó este cliente por la misma
+ * plataforma; si no hay, el último cobrado en esa cuenta.
+ */
+export async function getSuggestedPrice(
+  clienteId: string,
+  cuentaId: string
+): Promise<number | null> {
+  if (!isUUID(cuentaId)) return null;
+  const supabase = await createClient();
+
+  const { data: cuenta } = await supabase
+    .from("accounts")
+    .select("plataforma")
+    .eq("id", cuentaId)
+    .maybeSingle();
+
+  if (cuenta && isUUID(clienteId)) {
+    const { data } = await supabase
+      .from("subscriptions")
+      .select("precio_cobrado, accounts!inner(plataforma)")
+      .eq("cliente_id", clienteId)
+      .eq("accounts.plataforma", cuenta.plataforma)
+      .not("precio_cobrado", "is", null)
+      .order("updated_at", { ascending: false })
+      .limit(1);
+    const price = data?.[0]?.precio_cobrado;
+    if (price != null) return Number(price);
+  }
+
+  const { data } = await supabase
+    .from("subscriptions")
+    .select("precio_cobrado")
+    .eq("cuenta_id", cuentaId)
+    .not("precio_cobrado", "is", null)
+    .order("updated_at", { ascending: false })
+    .limit(1);
+  const price = data?.[0]?.precio_cobrado;
+  return price != null ? Number(price) : null;
 }

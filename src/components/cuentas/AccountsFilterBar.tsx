@@ -31,7 +31,7 @@ export function AccountsFilterBar({
   const hasActive = filterPlataforma !== "all" || searchQuery.length > 0;
 
   return (
-    <div className="rounded-xl bg-card border border-border/50 overflow-hidden">
+    <div className="rounded-xl bg-card shadow-card overflow-hidden">
       {/* Search row */}
       <div className="flex items-center gap-2 p-3">
         <div className="relative flex-1">

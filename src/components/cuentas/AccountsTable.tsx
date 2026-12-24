@@ -533,7 +533,7 @@ export function AccountsTable({
 
   if (optimisticAccounts.length === 0) {
     return (
-      <div className="rounded-xl p-10 text-center bg-card border border-border">
+      <div className="rounded-xl p-10 text-center bg-card shadow-card">
         <p className="text-muted-foreground">No hay cuentas registradas.</p>
         <p className="text-sm text-muted-foreground mt-1">
           Crea una nueva cuenta para comenzar.
@@ -555,7 +555,7 @@ export function AccountsTable({
             />
 
             {/* Desktop Table */}
-            <div className="hidden md:block rounded-xl overflow-hidden bg-card border border-border">
+            <div className="hidden md:block rounded-xl overflow-hidden bg-card shadow-card">
               <div className="overflow-x-auto">
                 <Table className="min-w-[760px]">
                   <TableHeader>
@@ -713,7 +713,7 @@ export function AccountsTable({
                   <div
                     key={account.id}
                     onClick={() => openDetails(account, true)}
-                    className="rounded-xl p-2.5 bg-card border border-border space-y-1.5 active:scale-[0.99] transition-all duration-150 cursor-pointer"
+                    className="rounded-xl p-2.5 bg-card shadow-card space-y-1.5 active:scale-[0.99] transition-all duration-150 cursor-pointer"
                   >
                     {/* Row 1: Platform badge + profiles + actions */}
                     <div className="flex items-center justify-between gap-2">
