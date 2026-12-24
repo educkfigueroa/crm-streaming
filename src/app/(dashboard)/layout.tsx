@@ -3,7 +3,8 @@ import { Header } from "@/components/shared/Header";
 import { TabBar } from "@/components/shared/TabBar";
 import { PageTitleProvider } from "@/components/shared/PageTitle";
 import { MotionProvider } from "@/components/shared/MotionProvider";
-import { ViewTransition } from "react";
+import { AssistantPanel } from "@/components/assistant/AssistantPanel";
+import { Suspense, ViewTransition } from "react";
 import { ServiceWorkerRegistrar } from "@/components/notifications/ServiceWorkerRegistrar";
 import { PushPermissionDialog } from "@/components/notifications/PushPermissionDialog";
 import { Toaster } from "@/components/ui/sonner";
@@ -25,7 +26,7 @@ export default function DashboardLayout({
             className="scrollable relative flex flex-1 flex-col overflow-y-auto overscroll-contain"
           >
             <Header />
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-1 pb-[calc(6rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-1 pb-[calc(9.5rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
               <ViewTransition
                 enter={{
                   "nav-forward": "nav-forward",
@@ -45,6 +46,9 @@ export default function DashboardLayout({
           </div>
         </div>
         <TabBar />
+      <Suspense fallback={null}>
+        <AssistantPanel />
+      </Suspense>
         <Toaster position="top-center" richColors />
       </PageTitleProvider>
     </MotionProvider>

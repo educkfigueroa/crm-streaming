@@ -108,7 +108,7 @@ export async function scheduleExpiredReminder(): Promise<{
     const payload = JSON.stringify({
       title: "🔴 Recordatorio de vencimientos",
       body: `Tienes ${expired} ${expired === 1 ? "suscripción vencida" : "suscripciones vencidas"} 📅😱 ¡Revísalas y renueva hoy!`,
-      url: "/",
+      url: "/?asistente=hoy",
       tag: "expired-reminder",
       icon: "/gstreaming.png",
     });
