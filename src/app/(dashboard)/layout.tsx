@@ -2,6 +2,7 @@ import { Sidebar } from "@/components/shared/Sidebar";
 import { Header } from "@/components/shared/Header";
 import { TabBar } from "@/components/shared/TabBar";
 import { PageTitleProvider } from "@/components/shared/PageTitle";
+import { MotionProvider } from "@/components/shared/MotionProvider";
 import { ViewTransition } from "react";
 import { ServiceWorkerRegistrar } from "@/components/notifications/ServiceWorkerRegistrar";
 import { PushPermissionDialog } from "@/components/notifications/PushPermissionDialog";
@@ -13,37 +14,39 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <PageTitleProvider>
-      <ServiceWorkerRegistrar />
-      <PushPermissionDialog />
-      <div className="flex h-dvh overflow-hidden bg-background">
-        <Sidebar />
-        <div
-          id="app-scroll"
-          className="scrollable relative flex flex-1 flex-col overflow-y-auto overscroll-contain"
-        >
-          <Header />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-1 pb-[calc(6rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
-            <ViewTransition
-              enter={{
-                "nav-forward": "nav-forward",
-                "nav-back": "nav-back",
-                default: "none",
-              }}
-              exit={{
-                "nav-forward": "nav-forward",
-                "nav-back": "nav-back",
-                default: "none",
-              }}
-              default="none"
-            >
-              {children}
-            </ViewTransition>
-          </main>
+    <MotionProvider>
+      <PageTitleProvider>
+        <ServiceWorkerRegistrar />
+        <PushPermissionDialog />
+        <div className="flex h-dvh overflow-hidden bg-background">
+          <Sidebar />
+          <div
+            id="app-scroll"
+            className="scrollable relative flex flex-1 flex-col overflow-y-auto overscroll-contain"
+          >
+            <Header />
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-1 pb-[calc(6rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
+              <ViewTransition
+                enter={{
+                  "nav-forward": "nav-forward",
+                  "nav-back": "nav-back",
+                  default: "none",
+                }}
+                exit={{
+                  "nav-forward": "nav-forward",
+                  "nav-back": "nav-back",
+                  default: "none",
+                }}
+                default="none"
+              >
+                {children}
+              </ViewTransition>
+            </main>
+          </div>
         </div>
-      </div>
-      <TabBar />
-      <Toaster position="top-center" richColors />
-    </PageTitleProvider>
+        <TabBar />
+        <Toaster position="top-center" richColors />
+      </PageTitleProvider>
+    </MotionProvider>
   );
 }

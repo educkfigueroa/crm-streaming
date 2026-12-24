@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { spring } from "@/lib/motion";
 import { PRIMARY_NAV, isActive, transitionFor } from "./nav";
 
 /** Barra de pestañas inferior para el celular, translúcida como en iOS. */
@@ -29,10 +31,21 @@ export function TabBar() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "pressable flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10.5px] font-medium tracking-tight",
-                  active ? "text-primary" : "text-muted-foreground"
+                  active ? "text-primary" : "text-muted-foreground",
                 )}
               >
-                <item.icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.2 : 1.7} />
+                <motion.span
+                  key={active ? "on" : "off"}
+                  initial={active ? { scale: 0.82 } : false}
+                  animate={{ scale: 1 }}
+                  transition={spring.snappy}
+                  className="flex"
+                >
+                  <item.icon
+                    className="h-[22px] w-[22px]"
+                    strokeWidth={active ? 2.2 : 1.7}
+                  />
+                </motion.span>
                 <span>{item.short}</span>
               </Link>
             </li>

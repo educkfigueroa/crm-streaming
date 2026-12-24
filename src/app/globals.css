@@ -606,72 +606,70 @@ html {
   scroll-behavior: smooth;
 }
 
-/* ---------- View Transitions (navegación) ---------- */
+/* ---------- Movimiento (curvas de iOS) ---------- */
+:root {
+  /* Curva de las hojas y pantallas de iOS: arranque rápido, frenado largo y suave. */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+}
+
+/* ---------- View Transitions (navegación entre pestañas) ---------- */
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-slide-from { from { translate: var(--vt-from) 0; } }
+@keyframes vt-slide-to { to { translate: var(--vt-to) 0; } }
+
 ::view-transition-old(.nav-forward) {
-  --slide-offset: -60px;
-  animation:
-    150ms ease-in both fade reverse,
-    400ms ease-in-out both slide reverse;
+  --vt-to: -12%;
+  animation: var(--dur-base) var(--ease-ios) both vt-slide-to, var(--dur-fast) ease-out both vt-fade-out;
 }
 ::view-transition-new(.nav-forward) {
-  --slide-offset: 60px;
-  animation:
-    210ms ease-out 150ms both fade,
-    400ms ease-in-out both slide;
+  --vt-from: 18%;
+  animation: var(--dur-base) var(--ease-ios) both vt-slide-from, var(--dur-fast) ease-out both vt-fade-in;
 }
-
 ::view-transition-old(.nav-back) {
-  --slide-offset: 60px;
-  animation:
-    150ms ease-in both fade reverse,
-    400ms ease-in-out both slide reverse;
+  --vt-to: 12%;
+  animation: var(--dur-base) var(--ease-ios) both vt-slide-to, var(--dur-fast) ease-out both vt-fade-out;
 }
 ::view-transition-new(.nav-back) {
-  --slide-offset: -60px;
-  animation:
-    210ms ease-out 150ms both fade,
-    400ms ease-in-out both slide;
+  --vt-from: -18%;
+  animation: var(--dur-base) var(--ease-ios) both vt-slide-from, var(--dur-fast) ease-out both vt-fade-in;
 }
 
-@keyframes slide {
-  from {
-    translate: var(--slide-offset);
-  }
-  to {
-    translate: 0;
-  }
-}
-
-/* El header permanece fijo durante la transición */
-::view-transition-group(site-header) {
+/* La barra superior y la de pestañas no se mueven al cambiar de pantalla. */
+::view-transition-group(site-header),
+::view-transition-group(tab-bar) {
   animation: none;
   z-index: 100;
 }
-::view-transition-old(site-header) {
+::view-transition-old(site-header),
+::view-transition-old(tab-bar) {
   display: none;
 }
-::view-transition-new(site-header) {
+::view-transition-new(site-header),
+::view-transition-new(tab-bar) {
   animation: none;
 }
 
 /* ---------- Micro-interacciones ---------- */
 .press-effect {
-  transition: transform 0.12s ease, box-shadow 0.2s ease;
+  transition: transform var(--dur-fast) var(--ease-out-soft);
 }
 .press-effect:active:not(:disabled) {
   transform: scale(0.97);
 }
 
+button:not(:disabled):not([role="switch"]) {
+  transition-timing-function: var(--ease-out-soft);
+}
 button:not(:disabled):not([role="switch"]):active {
   transform: scale(0.97);
 }
 
 .row-interactive {
-  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-.row-interactive:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px -6px oklch(0.5 0 0 / 0.2);
+  transition: background-color var(--dur-fast) ease;
 }
 
 button:not(:disabled),
@@ -680,14 +678,44 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Hojas y diálogos: entrada con la curva de iOS */
+[data-slot="dialog-content"] {
+  animation-timing-function: var(--ease-ios) !important;
+  animation-duration: 380ms !important;
+}
+[data-slot="dialog-content"][data-closed] {
+  animation-duration: 220ms !important;
+  animation-timing-function: ease-in !important;
+}
+
+/* "Reducir movimiento": sin desplazamientos ni escalas, solo desvanecidos cortos. */
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html,
+  .scrollable,
+  [role="dialog"] {
     scroll-behavior: auto;
   }
   ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
+  ::view-transition-new(*) {
+    animation: 120ms ease both vt-fade-in !important;
+  }
+  ::view-transition-old(*) {
+    animation-name: vt-fade-out !important;
+  }
+  .pressable:active,
+  .press-effect:active,
+  button:active {
+    transform: none !important;
+  }
+  .animate-fade-in-up,
+  .stagger-children > * {
+    animation: fadeIn 0.15s ease-out both !important;
+  }
+  [data-slot="dialog-content"] {
+    animation-duration: 150ms !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-exit-scale: 1 !important;
   }
 }

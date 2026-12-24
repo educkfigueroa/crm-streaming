@@ -4,9 +4,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { motion } from "motion/react";
+import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/lib/actions/auth";
-import { PRIMARY_NAV, SETTINGS_NAV, isActive, transitionFor, type NavItem } from "./nav";
+import {
+  PRIMARY_NAV,
+  SETTINGS_NAV,
+  isActive,
+  transitionFor,
+  type NavItem,
+} from "./nav";
 
 function SidebarLink({ item, pathname }: { item: NavItem; pathname: string }) {
   const active = isActive(pathname, item.href);
@@ -16,17 +24,29 @@ function SidebarLink({ item, pathname }: { item: NavItem; pathname: string }) {
       transitionTypes={transitionFor(pathname, item.href)}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-lg px-2.5 py-1.5 text-[13.5px] font-medium transition-colors duration-150",
+        "relative flex items-center gap-3 rounded-lg px-2.5 py-1.5 text-[13.5px] font-medium transition-colors duration-150",
         active
-          ? "bg-primary text-primary-foreground"
-          : "text-foreground/80 hover:bg-foreground/5 hover:text-foreground"
+          ? "text-primary-foreground"
+          : "text-foreground/80 hover:bg-foreground/5 hover:text-foreground",
       )}
     >
+      {active && (
+        // El fondo de la pestaña activa se desliza de una a otra.
+        <motion.span
+          layoutId="sidebar-active"
+          transition={spring.layout}
+          className="absolute inset-0 rounded-lg bg-primary"
+          aria-hidden
+        />
+      )}
       <item.icon
-        className={cn("h-[18px] w-[18px]", active ? "" : "text-primary")}
+        className={cn(
+          "relative h-[18px] w-[18px]",
+          active ? "" : "text-primary",
+        )}
         strokeWidth={1.8}
       />
-      {item.name}
+      <span className="relative">{item.name}</span>
     </Link>
   );
 }
@@ -41,11 +61,22 @@ export function Sidebar() {
       style={{ paddingTop: "var(--safe-top, 0px)" }}
     >
       <div className="flex h-14 items-center gap-2.5 px-4">
-        <Image src="/gstreaming.png" alt="" width={26} height={26} className="rounded-md" />
-        <span className="text-[15px] font-semibold tracking-tight text-foreground">CRM Streaming</span>
+        <Image
+          src="/gstreaming.png"
+          alt=""
+          width={26}
+          height={26}
+          className="rounded-md"
+        />
+        <span className="text-[15px] font-semibold tracking-tight text-foreground">
+          CRM Streaming
+        </span>
       </div>
 
-      <nav aria-label="Navegación principal" className="flex-1 space-y-0.5 px-2.5 py-2">
+      <nav
+        aria-label="Navegación principal"
+        className="flex-1 space-y-0.5 px-2.5 py-2"
+      >
         {PRIMARY_NAV.map((item) => (
           <SidebarLink key={item.href} item={item} pathname={pathname} />
         ))}
