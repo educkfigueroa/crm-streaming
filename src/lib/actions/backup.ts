@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { decryptAccount } from "@/lib/crypto";
 
 export interface BackupData {
   generado: string;
@@ -41,7 +42,7 @@ export async function exportBackup(): Promise<{
       data: {
         generado: new Date().toISOString(),
         clientes: clientes.data,
-        cuentas: cuentas.data,
+        cuentas: (cuentas.data ?? []).map((c) => decryptAccount(c as { contraseña?: string | null })),
         suscripciones: suscripciones.data,
         notificaciones: notificaciones.data,
       },

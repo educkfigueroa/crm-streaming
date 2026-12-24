@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { AccountSchema } from "@/lib/validations";
+import { decryptAccount, encryptField } from "@/lib/crypto";
 import type { Account, AccountInput } from "@/types";
 
 export async function getAccounts(): Promise<Account[]> {
@@ -17,7 +18,7 @@ export async function getAccounts(): Promise<Account[]> {
     return [];
   }
 
-  return data as Account[];
+  return (data as Account[]).map(decryptAccount);
 }
 
 export async function getAccount(id: string): Promise<Account | null> {
@@ -34,7 +35,7 @@ export async function getAccount(id: string): Promise<Account | null> {
     return null;
   }
 
-  return data as Account;
+  return decryptAccount(data as Account);
 }
 
 export async function createAccount(
@@ -60,7 +61,9 @@ export async function createAccount(
     return { error: parsed.error.issues[0].message };
   }
 
-  const { error } = await supabase.from("accounts").insert(parsed.data);
+  const { error } = await supabase
+    .from("accounts")
+    .insert({ ...parsed.data, contraseña: encryptField(parsed.data.contraseña ?? null) });
 
   if (error) {
     console.error("Error creating account:", error);
@@ -98,6 +101,7 @@ export async function updateAccount(
     .from("accounts")
     .update({
       ...parsed.data,
+      contraseña: encryptField(parsed.data.contraseña ?? null),
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);

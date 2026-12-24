@@ -1,8 +1,9 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { decryptAccount } from "@/lib/crypto";
 import type { Subscription, SubscriptionWithDetails } from "@/types";
-import { sendExpirationNotification } from "./push";
+import { sendExpirationNotification } from "@/lib/push-jobs";
 import { calcularEstado, isUUID, parseDateOnly, todayDateOnly } from "@/lib/utils";
 
 function addOneMonth(dateStr: string): string {
@@ -33,6 +34,7 @@ export async function getSubscriptions(): Promise<SubscriptionWithDetails[]> {
 
   const enriched = (data as unknown as SubscriptionWithDetails[]).map((sub) => ({
     ...sub,
+    accounts: sub.accounts ? decryptAccount(sub.accounts) : sub.accounts,
     estadoCalculado: calcularEstado(sub.fecha_vencimiento),
   }));
 
@@ -57,7 +59,8 @@ export async function getSubscription(id: string): Promise<SubscriptionWithDetai
     return null;
   }
 
-  return data as unknown as SubscriptionWithDetails;
+  const sub = data as unknown as SubscriptionWithDetails;
+  return { ...sub, accounts: sub.accounts ? decryptAccount(sub.accounts) : sub.accounts };
 }
 
 export async function createSubscription(
