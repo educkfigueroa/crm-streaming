@@ -68,7 +68,7 @@ export default function CuentasPage() {
       <PageTitle title="Cuentas" subtitle="Gestiona tus cuentas de streaming" />
 
       {/* Streaming accounts summary card */}
-      <div className="rounded-2xl p-5 bg-card border border-border/50 transition-all duration-300 hover:shadow-lg flex items-center justify-between">
+      <div className="rounded-2xl p-5 bg-card shadow-card transition-all duration-300 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10">
             <Tv className="h-5 w-5 text-blue-500 dark:text-blue-400" />

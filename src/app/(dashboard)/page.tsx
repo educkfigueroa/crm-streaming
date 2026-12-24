@@ -1,46 +1,62 @@
-import { getDashboardStats, getExpiringSoon, getMonthlyRevenue, getFinancialSummary, getCalendarSubscriptions, getExpiredSubscriptions } from "@/lib/actions/dashboard";
+import {
+  getDashboardStats,
+  getMonthlyRevenue,
+  getFinancialSummary,
+  getCalendarSubscriptions,
+  getTodayAgenda,
+} from "@/lib/actions/dashboard";
 import { StatsCards } from "@/components/dashboard/StatsCards";
-import { ExpiringSoon } from "@/components/dashboard/ExpiringSoon";
 import { RevenueChart } from "@/components/dashboard/RevenueChart";
 import { StatusPieChart } from "@/components/dashboard/StatusPieChart";
 import { ExpirationCalendar } from "@/components/dashboard/ExpirationCalendar";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
 import { DashboardRefresh } from "@/components/dashboard/DashboardRefresh";
-import { Calendar, PieChart, ListOrdered, AlertTriangle } from "lucide-react";
+import { TodayAgenda } from "@/components/hoy/TodayAgenda";
 import { PageTitle } from "@/components/shared/PageTitle";
+import { formatDateOnly, todayDateOnly } from "@/lib/utils";
+import { Calendar, PieChart } from "lucide-react";
 
-export default async function DashboardPage() {
-  const [stats, expiringSoon, monthlyRevenue, financial, calendarSubs, expiredSubs] = await Promise.all([
+export default async function TodayPage() {
+  const [agenda, stats, monthlyRevenue, financial, calendarSubs] = await Promise.all([
+    getTodayAgenda(),
     getDashboardStats(),
-    getExpiringSoon(),
     getMonthlyRevenue(),
     getFinancialSummary(),
     getCalendarSubscriptions(),
-    getExpiredSubscriptions(),
   ]);
 
   const revenueSparkline = monthlyRevenue.map((d) => d.total);
+  const fecha = formatDateOnly(todayDateOnly(), "es-PE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 
   return (
     <DashboardRefresh>
-      <div className="space-y-6 sm:space-y-8">
-      <PageTitle title="Inicio" subtitle="Vista general de tu negocio" />
+      <div className="space-y-8">
+        <PageTitle title="Hoy" subtitle={fecha.charAt(0).toUpperCase() + fecha.slice(1)} />
 
-      <StatsCards stats={stats} revenueData={revenueSparkline} />
+        <TodayAgenda agenda={agenda} />
 
-      <CollapsibleSection
-        title="Calendario de Vencimientos"
-        subtitle="Vista mensual con vencimientos y cuentas vencidas"
-        icon={<Calendar className="h-5 w-5 text-amber-500 dark:text-amber-400" />}
-      >
-        <ExpirationCalendar subscriptions={calendarSubs} />
-      </CollapsibleSection>
+        <section aria-label="Resumen" className="space-y-3">
+          <h2 className="text-title-2 text-foreground">Resumen</h2>
+          <StatsCards stats={stats} revenueData={revenueSparkline} />
+        </section>
 
-      <RevenueChart data={monthlyRevenue} financial={financial} />
+        <RevenueChart data={monthlyRevenue} financial={financial} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <CollapsibleSection
-          title="Estado de Suscripciones"
+          title="Calendario de vencimientos"
+          subtitle="Vista mensual"
+          icon={<Calendar className="h-5 w-5 text-amber-500 dark:text-amber-400" />}
+          defaultOpen={false}
+        >
+          <ExpirationCalendar subscriptions={calendarSubs} />
+        </CollapsibleSection>
+
+        <CollapsibleSection
+          title="Estado de suscripciones"
           subtitle="Distribución actual"
           icon={<PieChart className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />}
           defaultOpen={false}
@@ -51,28 +67,7 @@ export default async function DashboardPage() {
             vencidas={stats.vencidas}
           />
         </CollapsibleSection>
-
-        <CollapsibleSection
-          title="Próximos Vencimientos"
-          subtitle={`${expiringSoon.length} suscripciones por vencer`}
-          icon={<ListOrdered className="h-5 w-5 text-blue-500 dark:text-blue-400" />}
-          defaultOpen={false}
-        >
-          <ExpiringSoon subscriptions={expiringSoon} />
-        </CollapsibleSection>
       </div>
-
-      {expiredSubs.length > 0 && (
-        <CollapsibleSection
-          title="Vencidas"
-          subtitle={`${expiredSubs.length} suscripciones vencidas que requieren atención`}
-          icon={<AlertTriangle className="h-5 w-5 text-red-500 dark:text-red-400" />}
-          defaultOpen={false}
-        >
-          <ExpiringSoon subscriptions={expiredSubs} />
-        </CollapsibleSection>
-      )}
-    </div>
     </DashboardRefresh>
   );
 }

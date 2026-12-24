@@ -43,7 +43,7 @@ export function RevenueChart({ data, financial }: RevenueChartProps) {
 
   if (data.length === 0 && totalGanancia === 0 && totalInversion === 0) {
     return (
-      <div className="rounded-2xl p-6 bg-card border border-border">
+      <div className="rounded-2xl p-6 bg-card shadow-card">
         <div className="flex items-center gap-3 mb-5">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10">
             <BarChart3 className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />
@@ -61,7 +61,7 @@ export function RevenueChart({ data, financial }: RevenueChartProps) {
   }
 
   return (
-    <div className="rounded-2xl p-6 bg-card border border-border/50 transition-all duration-300 hover:shadow-lg">
+    <div className="rounded-2xl p-6 bg-card shadow-card transition-all duration-300">
       {/* Header */}
       <div className="flex items-center gap-3 mb-4">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10">

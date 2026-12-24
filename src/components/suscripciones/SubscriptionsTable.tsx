@@ -56,6 +56,8 @@ import { FilterBar } from "./FilterBar";
 import {
   deleteSubscription,
   renewSubscription,
+  undoRenewal,
+  type RenewalSnapshot,
 } from "@/lib/actions/subscriptions";
 import type { SubscriptionWithDetails } from "@/types";
 
@@ -212,7 +214,7 @@ function GroupActionButtons({
         onClick={sendExpiryNotice}
         className={cn(cls, !hasPhone && "opacity-40 pointer-events-none")}
       >
-        <AlertTriangle className="h-3.5 w-3.5 text-orange-500 dark:text-orange-400" />
+        <AlertTriangle className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
       </button>
     </div>
   );
@@ -405,7 +407,7 @@ function DetailsPanel({
               onClick={() => onWhatsApp(getWhatsAppUrl(phone, generateExpiryMessage(sub)))}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-foreground hover:bg-accent transition-colors"
             >
-              <AlertTriangle className="h-3.5 w-3.5 text-orange-500 dark:text-orange-400" />
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
               Aviso de vencimiento
             </button>
           </div>
@@ -574,10 +576,25 @@ export function SubscriptionsTable({
 
   const confirmRenew = async () => {
     if (renewTargetIds.length === 0) return;
-    const results: { error?: string; success?: boolean; newExpiry?: string }[] = [];
+    const results: Awaited<ReturnType<typeof renewSubscription>>[] = [];
     for (const id of renewTargetIds) {
       results.push(await renewSubscription(id, renewMonths));
     }
+    const undoable = renewTargetIds
+      .map((id, i) => ({ id, previous: results[i]?.error ? undefined : results[i]?.previous }))
+      .filter((x): x is { id: string; previous: RenewalSnapshot } => !!x.previous);
+    const undoAction = undoable.length
+      ? {
+          label: "Deshacer",
+          onClick: async () => {
+            const undone = await Promise.all(undoable.map((u) => undoRenewal(u.id, u.previous)));
+            const failed = undone.filter((r) => r.error).length;
+            if (failed) toast.error(`${failed} no se pudieron deshacer`);
+            else toast("Renovación deshecha");
+            onDataChange?.();
+          },
+        }
+      : undefined;
     const ok = results.filter((r) => r.success && !r.error);
     const errors = results.filter((r) => r.error);
     if (results.length === 1) {
@@ -587,8 +604,9 @@ export function SubscriptionsTable({
       } else {
         toast.success(
           r.newExpiry
-            ? `Suscripción renovada con éxito 🎉 Nueva fecha de vencimiento: ${formatDate(r.newExpiry)} ✅`
-            : `Suscripción renovada por ${renewMonths} ${renewMonths === 1 ? "mes" : "meses"} ✅`
+            ? `Renovada hasta el ${formatDate(r.newExpiry)}`
+            : `Renovada por ${renewMonths} ${renewMonths === 1 ? "mes" : "meses"}`,
+          { duration: 6000, action: undoAction }
         );
       }
     } else if (ok.length > 0) {
@@ -598,8 +616,9 @@ export function SubscriptionsTable({
         : null;
       toast.success(
         nearest
-          ? `${ok.length} suscripciones renovadas con éxito 🎉 Próximo vencimiento: ${formatDate(nearest)} ✅`
-          : `${ok.length} suscripciones renovadas con éxito 🎉`
+          ? `${ok.length} renovadas · próximo vencimiento: ${formatDate(nearest)}`
+          : `${ok.length} suscripciones renovadas`,
+        { duration: 6000, action: undoAction }
       );
       if (errors.length > 0) {
         toast.error(`${errors.length} no pudieron renovarse`);
@@ -701,7 +720,7 @@ export function SubscriptionsTable({
             />
 
             {/* Desktop table */}
-          <div className="hidden lg:block rounded-xl overflow-hidden bg-card border border-border">
+          <div className="hidden lg:block rounded-xl overflow-hidden bg-card shadow-card">
             <div className="overflow-x-auto">
               <Table className="min-w-[680px]">
                 <TableHeader>
@@ -884,7 +903,7 @@ export function SubscriptionsTable({
                         <div
                           key={sub.id}
                           onClick={() => openDetails(sub, true)}
-                          className="rounded-xl p-3 bg-card border border-border/50 active:scale-[0.99] transition-all duration-150 cursor-pointer"
+                          className="rounded-xl p-3 bg-card shadow-card active:scale-[0.99] transition-all duration-150 cursor-pointer"
                         >
                           <div className="flex items-center gap-1.5">
                             <Badge

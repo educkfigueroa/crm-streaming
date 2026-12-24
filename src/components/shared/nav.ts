@@ -10,7 +10,7 @@ export interface NavItem {
 
 /** Pestañas principales (barra inferior en el celular, barra lateral en la computadora). */
 export const PRIMARY_NAV: NavItem[] = [
-  { name: "Inicio", short: "Inicio", href: "/", icon: CalendarCheck },
+  { name: "Hoy", short: "Hoy", href: "/", icon: CalendarCheck },
   { name: "Suscripciones", short: "Suscripciones", href: "/suscripciones", icon: FileText },
   { name: "Clientes", short: "Clientes", href: "/clientes", icon: Users },
   { name: "Cuentas", short: "Cuentas", href: "/cuentas", icon: Tv },
