@@ -11,6 +11,7 @@ import { renewSubscription, undoRenewal } from "@/lib/actions/subscriptions";
 import { getPlataformaByValue } from "@/lib/constants";
 import { generateExpiryMessage, generateRenewalMessage, getWhatsAppUrl } from "@/lib/whatsapp";
 import { cn, daysUntil, formatDateOnly } from "@/lib/utils";
+import { invalidate } from "@/lib/client-cache";
 
 function clientOf(sub: SubscriptionWithDetails) {
   return (sub.clients ?? {}) as { id?: string; nombre_completo?: string; alias?: string | null; whatsapp?: string | null };
@@ -133,15 +134,25 @@ export function TodayAgenda({ agenda }: { agenda: Agenda }) {
   const proximas = visible(agenda.proximas);
   const pendientes = vencidas.length + hoy.length;
 
+  const show = (id: string) =>
+    setHidden((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+
   const renew = async (sub: SubscriptionWithDetails) => {
+    // Optimista: la fila desaparece al instante y vuelve si el servidor falla.
     setPendingId(sub.id);
+    setHidden((prev) => new Set(prev).add(sub.id));
     const result = await renewSubscription(sub.id, 1);
     setPendingId(null);
     if (result.error || !result.newExpiry) {
+      show(sub.id);
       toast.error(result.error ?? "No se pudo renovar");
       return;
     }
-    setHidden((prev) => new Set(prev).add(sub.id));
+    invalidate("subscriptions");
     startTransition(() => router.refresh());
 
     const name = clientOf(sub).nombre_completo ?? sub.nombre_perfil;
@@ -158,11 +169,8 @@ export function TodayAgenda({ agenda }: { agenda: Agenda }) {
                 toast.error(undo.error);
                 return;
               }
-              setHidden((prev) => {
-                const next = new Set(prev);
-                next.delete(sub.id);
-                return next;
-              });
+              show(sub.id);
+              invalidate("subscriptions");
               startTransition(() => router.refresh());
               toast("Renovación deshecha");
             },

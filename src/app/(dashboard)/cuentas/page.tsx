@@ -11,11 +11,14 @@ import { getAccounts } from "@/lib/actions/accounts";
 import { getSubscriptions } from "@/lib/actions/subscriptions";
 import type { Account, Subscription } from "@/types";
 import { PageTitle } from "@/components/shared/PageTitle";
+import { cachedFetch, peek } from "@/lib/client-cache";
 
 export default function CuentasPage() {
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [accounts, setAccounts] = useState<Account[]>(() => peek<Account[]>("accounts") ?? []);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>(
+    () => peek<Subscription[]>("subscriptions") ?? []
+  );
+  const [loading, setLoading] = useState(() => !(peek("accounts") && peek("subscriptions")));
   const [formOpen, setFormOpen] = useState(false);
   const [filterPlataforma, setFilterPlataforma] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -23,8 +26,8 @@ export default function CuentasPage() {
   const loadData = async (background = false) => {
     if (!background) setLoading(true);
     const [accountsData, subsData] = await Promise.all([
-      getAccounts(),
-      getSubscriptions(),
+      cachedFetch("accounts", getAccounts),
+      cachedFetch("subscriptions", getSubscriptions),
     ]);
     setAccounts(accountsData);
     setSubscriptions(subsData);
@@ -33,7 +36,7 @@ export default function CuentasPage() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getAccounts(), getSubscriptions()]).then(
+    Promise.all([cachedFetch("accounts", getAccounts), cachedFetch("subscriptions", getSubscriptions)]).then(
       ([accountsData, subsData]) => {
         if (cancelled) return;
         setAccounts(accountsData);

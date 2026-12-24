@@ -9,22 +9,23 @@ import { TableSkeleton } from "@/components/ui/skeleton";
 import { getClients } from "@/lib/actions/clients";
 import type { Client } from "@/types";
 import { PageTitle } from "@/components/shared/PageTitle";
+import { cachedFetch, peek } from "@/lib/client-cache";
 
 export default function ClientesPage() {
-  const [clients, setClients] = useState<Client[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [clients, setClients] = useState<Client[]>(() => peek<Client[]>("clients") ?? []);
+  const [loading, setLoading] = useState(() => !peek("clients"));
   const [formOpen, setFormOpen] = useState(false);
 
   const loadClients = async (background = false) => {
     if (!background) setLoading(true);
-    const data = await getClients();
+    const data = await cachedFetch("clients", getClients);
     setClients(data);
     if (!background) setLoading(false);
   };
 
   useEffect(() => {
     let cancelled = false;
-    getClients().then((data) => {
+    cachedFetch("clients", getClients).then((data) => {
       if (cancelled) return;
       setClients(data);
       setLoading(false);
