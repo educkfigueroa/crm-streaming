@@ -77,6 +77,18 @@ export async function POST(request: Request) {
   });
 
   return createUIMessageStreamResponse({
-    stream: toUIMessageStream({ stream: result.stream }),
+    stream: toUIMessageStream({
+      stream: result.stream,
+      // El navegador recibe un código corto, nunca el detalle técnico del proveedor.
+      onError: (error) => {
+        console.error("[assistant]", error);
+        const text = error instanceof Error ? error.message : String(error);
+        if (/credit card|customer_verification_required|insufficient|quota|billing/i.test(text)) {
+          return "IA_SIN_SALDO";
+        }
+        if (/429|rate limit/i.test(text)) return "IA_LIMITE";
+        return "IA_ERROR";
+      },
+    }),
   });
 }

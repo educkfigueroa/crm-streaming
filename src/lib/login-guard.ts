@@ -22,7 +22,7 @@ interface AttemptRow {
   locked_until: string | null;
 }
 
-async function readRow(key: string): Promise<AttemptRow | null> {
+async function readRowOnce(key: string): Promise<AttemptRow | null> {
   const { data, error } = await createAdminClient()
     .from("login_attempts")
     .select("key, count, window_start, locked_until")
@@ -30,6 +30,19 @@ async function readRow(key: string): Promise<AttemptRow | null> {
     .maybeSingle();
   if (error) throw error;
   return data as AttemptRow | null;
+}
+
+/**
+ * Lee el contador con un reintento: Supabase a veces rechaza la primera llamada
+ * por un desfase de reloj de un segundo ("JWT issued at future").
+ */
+async function readRow(key: string): Promise<AttemptRow | null> {
+  try {
+    return await readRowOnce(key);
+  } catch {
+    await new Promise((r) => setTimeout(r, 1200));
+    return readRowOnce(key);
+  }
 }
 
 /** Minutos que faltan de bloqueo, o 0 si se puede intentar. */
