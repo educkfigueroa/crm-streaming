@@ -668,7 +668,9 @@ export function SubscriptionsTable({
       }
     : null;
 
-  if (optimisticSubscriptions.length === 0) {
+  // Con búsqueda o filtros activos, la barra se mantiene visible aunque no haya resultados.
+  const filtering = searchQuery.trim() !== "" || filterEstado !== "all" || filterPlataforma !== "all";
+  if (optimisticSubscriptions.length === 0 && !filtering) {
     return (
       <div className="rounded-xl p-10 text-center bg-card border border-dashed border-border/60">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-muted/40 border border-border/50">
@@ -718,6 +720,24 @@ export function SubscriptionsTable({
                 </div>
               }
             />
+
+            {optimisticSubscriptions.length === 0 && (
+              <div className="rounded-2xl bg-card px-6 py-8 text-center shadow-card">
+                <p className="text-headline text-foreground">Ninguna suscripción coincide</p>
+                <p className="text-sm text-muted-foreground mt-1">Prueba con otro nombre, número o filtro.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSearchChange("");
+                    onEstadoChange("all");
+                    onPlataformaChange?.("all");
+                  }}
+                  className="mt-2 text-[15px] font-medium text-primary"
+                >
+                  Ver todas
+                </button>
+              </div>
+            )}
 
             {/* Desktop table */}
           <div className="hidden lg:block rounded-xl overflow-hidden bg-card shadow-card">
