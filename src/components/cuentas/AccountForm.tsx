@@ -50,12 +50,18 @@ export function AccountForm({ open, onOpenChange, account }: AccountFormProps) {
   // Resincroniza el estado interno con el objetivo actual cada vez que
   // el dialogo abre (o cambias de cuenta a editar), evitando que al editar
   // la siguiente cuenta queden datos de la anterior.
-  useEffect(() => {
-    if (open) {
+  // Ajuste de estado durante el render (sin efecto): solo se ejecuta cuando cambia la clave.
+  const syncKey = open
+    ? `${account?.id ?? "new"}|${account?.plataforma ?? ""}|${account?.total_perfiles ?? 0}`
+    : null;
+  const [syncedKey, setSyncedKey] = useState<string | null>(null);
+  if (syncKey !== syncedKey) {
+    setSyncedKey(syncKey);
+    if (syncKey !== null) {
       setPlataforma(account?.plataforma || "");
       setPerfiles(account?.total_perfiles || 0);
     }
-  }, [open, account?.id, account?.plataforma, account?.total_perfiles]);
+  }
 
   const showIptvFields = isIptv(plataforma);
   const isOtro = plataforma === "otro";

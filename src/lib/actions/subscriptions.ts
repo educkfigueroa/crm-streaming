@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { decryptAccount } from "@/lib/crypto";
-import type { Subscription, SubscriptionWithDetails } from "@/types";
+import type { SubscriptionWithDetails } from "@/types";
 import { sendExpirationNotification } from "@/lib/push-jobs";
 import { calcularEstado, isUUID, parseDateOnly, todayDateOnly } from "@/lib/utils";
 
