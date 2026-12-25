@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { ease } from "@/lib/motion";
 
@@ -13,18 +12,9 @@ import { ease } from "@/lib/motion";
  * Con "Reducir movimiento" solo queda un fundido corto.
  */
 
+// El observador sin raíz usa la ventana y también detecta elementos dentro de
+// #app-scroll (el contenedor con scroll de la app).
 const VIEWPORT = { once: true, margin: "0px 0px -12% 0px" } as const;
-
-function useAppScrollRoot() {
-  // El contenedor con scroll de la app es #app-scroll, no la ventana.
-  const ref = useRef<HTMLElement | null>(null);
-  const [, setReady] = useState(false);
-  useEffect(() => {
-    ref.current = document.getElementById("app-scroll");
-    setReady(true);
-  }, []);
-  return ref;
-}
 
 const blurUp = (y: number, reduce: boolean, delay = 0): Variants => ({
   hidden: reduce ? { opacity: 0 } : { opacity: 0, y, filter: "blur(8px)" },
@@ -53,7 +43,6 @@ export function Reveal({
   as?: "div" | "section" | "li";
 }) {
   const reduce = !!useReducedMotion();
-  const root = useAppScrollRoot();
   const Comp = motion[as];
   const variants = blurUp(y, reduce, delay);
   return (
@@ -62,7 +51,7 @@ export function Reveal({
       variants={variants}
       initial="hidden"
       whileInView="shown"
-      viewport={{ ...VIEWPORT, root }}
+      viewport={VIEWPORT}
     >
       {children}
     </Comp>
@@ -81,13 +70,12 @@ export function RevealGroup({
   stagger?: number;
   delay?: number;
 }) {
-  const root = useAppScrollRoot();
   return (
     <motion.div
       className={className}
       initial="hidden"
       whileInView="shown"
-      viewport={{ ...VIEWPORT, root }}
+      viewport={VIEWPORT}
       variants={{ hidden: {}, shown: { transition: { staggerChildren: stagger, delayChildren: delay } } }}
     >
       {children}
