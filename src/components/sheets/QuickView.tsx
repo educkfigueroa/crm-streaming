@@ -222,6 +222,7 @@ function Field({
   label,
   value,
   mono,
+  secret,
   copyKey,
   copied,
   onCopy,
@@ -229,6 +230,7 @@ function Field({
   label: string;
   value: string;
   mono?: boolean;
+  secret?: boolean;
   copyKey: string;
   copied: string | null;
   onCopy: (key: string, text: string) => void;
@@ -243,7 +245,7 @@ function Field({
       <span className="min-w-0 flex-1">
         <span className="block text-[12px] text-muted-foreground">{label}</span>
         <span className={`block truncate text-[16px] text-foreground ${mono ? "font-mono tracking-tight" : "font-medium"}`}>
-          {value}
+          {secret ? "********" : value}
         </span>
       </span>
       <span
@@ -425,7 +427,7 @@ function ProfileCard({
               <Field label={iptv ? "Usuario" : "Correo"} value={usuario} copyKey="user" copied={copied} onCopy={copy} />
             )}
             {clave ? (
-              <Field label="Contraseña" value={clave} mono copyKey="pass" copied={copied} onCopy={copy} />
+              <Field label="Contraseña" value={clave} mono secret copyKey="pass" copied={copied} onCopy={copy} />
             ) : !loaded ? (
               <div className="px-4 py-3">
                 <div className="skeleton h-9 w-2/3 rounded-lg" />
@@ -435,7 +437,7 @@ function ProfileCard({
               <Field label="Perfil" value={sub.nombre_perfil} copyKey="perfil" copied={copied} onCopy={copy} />
             )}
             {sub.pin_perfil && (
-              <Field label="PIN" value={sub.pin_perfil} mono copyKey="pin" copied={copied} onCopy={copy} />
+              <Field label="PIN" value={sub.pin_perfil} mono secret copyKey="pin" copied={copied} onCopy={copy} />
             )}
           </div>
         ) : (
