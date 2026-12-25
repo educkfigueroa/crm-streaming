@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import { Shield, Plus, X, Radio, User, Calendar } from "lucide-react";
 import type { SubscriptionWithDetails, Client, Account } from "@/types";
+import { useConfirm } from "@/components/shared/useConfirm";
 
 interface SubscriptionFormProps {
   open: boolean;
@@ -74,9 +75,12 @@ export function SubscriptionForm({ open, onOpenChange, subscription, defaultClie
       : [{ platform: "", cuentaId: "", nombrePerfil: "", pinPerfil: "", precio: "" }]
   );
 
+  const [confirmDialog, confirm] = useConfirm();
   const [state, formAction, isPending] = useActionState(
     isEditing
-      ? (prev: unknown, formData: FormData) => {
+      ? async (prev: unknown, formData: FormData) => {
+          const ok = await confirm({ title: "¿Guardar los cambios?", description: "Se actualizará la suscripción de este perfil.", confirmLabel: "Guardar", tone: "default" });
+          if (!ok) return null;
           if (profiles[0]?.pinPerfil && !formData.get("pin_perfil")) {
             formData.set("pin_perfil", profiles[0].pinPerfil);
           }
@@ -226,6 +230,7 @@ export function SubscriptionForm({ open, onOpenChange, subscription, defaultClie
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
+      {confirmDialog}
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-popover border border-border">
         <DialogHeader className="pb-2">
           <div className="flex items-center gap-3">

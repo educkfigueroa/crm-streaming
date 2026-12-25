@@ -16,6 +16,7 @@ import {
 import { User, FileText, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Client } from "@/types";
+import { useConfirm } from "@/components/shared/useConfirm";
 
 const COUNTRIES = [
   { code: "+51", flag: "🇵🇪", label: "Perú" },
@@ -81,9 +82,12 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
   const selectedCountry = COUNTRIES.find((c) => c.code === countryCode) || COUNTRIES[0];
   const fullPhone = countryCode + localNumber;
 
+  const [confirmDialog, confirm] = useConfirm();
   const [state, formAction, isPending] = useActionState(
     isEditing
-      ? (prev: unknown, formData: FormData) => {
+      ? async (prev: unknown, formData: FormData) => {
+          const ok = await confirm({ title: "¿Guardar los cambios?", description: `Se actualizarán los datos de ${client!.nombre_completo}.`, confirmLabel: "Guardar", tone: "default" });
+          if (!ok) return null;
           formData.set("whatsapp", fullPhone);
           return updateClient(client!.id, prev, formData);
         }
@@ -106,6 +110,7 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
+      {confirmDialog}
       <DialogContent className="max-w-lg bg-popover border border-border">
         <DialogHeader className="pb-2">
           <div className="flex items-center gap-3">

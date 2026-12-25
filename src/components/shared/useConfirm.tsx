@@ -15,6 +15,8 @@ type ConfirmOptions = {
   title: string;
   description?: string;
   confirmLabel?: string;
+  /** "destructive" para borrar; "default" para guardar cambios. */
+  tone?: "destructive" | "default";
 };
 
 type PendingConfirm = ConfirmOptions & { resolve: (ok: boolean) => void };
@@ -56,7 +58,10 @@ export function useConfirm() {
           <Button variant="outline" onClick={() => close(false)}>
             Cancelar
           </Button>
-          <Button variant="destructive" onClick={() => close(true)}>
+          <Button
+            variant={pending?.tone === "default" ? "default" : "destructive"}
+            onClick={() => close(true)}
+          >
             {pending?.confirmLabel ?? "Eliminar"}
           </Button>
         </DialogFooter>

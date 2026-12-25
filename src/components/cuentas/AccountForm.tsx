@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Tv, CreditCard, Globe, Calendar } from "lucide-react";
 import type { Account } from "@/types";
+import { useConfirm } from "@/components/shared/useConfirm";
 
 interface AccountFormProps {
   open: boolean;
@@ -34,9 +35,14 @@ export function AccountForm({ open, onOpenChange, account }: AccountFormProps) {
   const isEditing = !!account;
   const [plataforma, setPlataforma] = useState(account?.plataforma || "");
   const [perfiles, setPerfiles] = useState(account?.total_perfiles || 0);
+  const [confirmDialog, confirm] = useConfirm();
   const [state, formAction, isPending] = useActionState(
     isEditing
-      ? (prev: unknown, formData: FormData) => updateAccount(account!.id, prev, formData)
+      ? async (prev: unknown, formData: FormData) => {
+          const ok = await confirm({ title: "¿Guardar los cambios?", description: "Se actualizará la cuenta.", confirmLabel: "Guardar", tone: "default" });
+          if (!ok) return null;
+          return updateAccount(account!.id, prev, formData);
+        }
       : createAccount,
     null
   );
@@ -76,6 +82,7 @@ export function AccountForm({ open, onOpenChange, account }: AccountFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
+      {confirmDialog}
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-popover border border-border rounded-2xl">
         <DialogHeader className="pb-2">
           <div className="flex items-center gap-3">

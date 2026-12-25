@@ -57,6 +57,10 @@ export function IptvManager({ accounts, onUpdate }: IptvManagerProps) {
 
   const handleSave = async () => {
     if (!url) return;
+    if (editingAccount) {
+      const ok = await confirm({ title: "¿Guardar los cambios?", description: "Se actualizará este servidor IPTV.", confirmLabel: "Guardar", tone: "default" });
+      if (!ok) return;
+    }
     setLoading(true);
 
     const fd = new FormData();
