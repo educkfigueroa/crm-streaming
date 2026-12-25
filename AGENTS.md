@@ -13,3 +13,4 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **Entidades típicas:** clientes, cuentas maestras, perfiles/slots, vencimientos, renovaciones, estados de pago.
 - **Flujo obligatorio:** Plan breve (3–5 líneas) -> Lectura paralela -> Edición quirúrgica -> Verificación de build/lint/deploy.
 - **Skills de apoyo:** `.claude/skills/` (`repo-cartographer`, `ux-streaming-ops`, `build-release-guard`).
+- **Deploy tras cada cambio:** cada vez que se haga un cambio, se hace commit, push y deploy en Vercel sin preguntar. Antes, pasar lint y build. Si hay migración de Supabase, se aplica antes del deploy.
