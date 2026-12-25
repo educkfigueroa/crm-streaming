@@ -18,6 +18,7 @@ import {
 } from "@/lib/whatsapp";
 import { cn, daysUntil, formatDateOnly } from "@/lib/utils";
 import { invalidate } from "@/lib/client-cache";
+import { haptic } from "@/lib/platform";
 
 function clientOf(sub: SubscriptionWithDetails) {
   return (sub.clients ?? {}) as {
@@ -210,6 +211,7 @@ export function TodayAgenda({ agenda }: { agenda: Agenda }) {
       toast.error(result.error ?? "No se pudo renovar");
       return;
     }
+    haptic();
     invalidate("subscriptions");
     startTransition(() => router.refresh());
 

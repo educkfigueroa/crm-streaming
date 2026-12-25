@@ -25,6 +25,8 @@ import {
 import { cn } from "@/lib/utils";
 import { spring } from "@/lib/motion";
 import { invalidate } from "@/lib/client-cache";
+import { haptic } from "@/lib/platform";
+import { useBackToClose } from "@/hooks/useBackToClose";
 
 const WRITE_TOOLS = new Set([
   "crearCliente",
@@ -483,8 +485,12 @@ export function AssistantPanel() {
     rec.start();
   };
 
-  const respond = (id: string, approved: boolean) =>
+  useBackToClose(open, () => setOpen(false));
+
+  const respond = (id: string, approved: boolean) => {
+    if (approved) haptic();
     addToolApprovalResponse({ id, approved });
+  };
 
   return (
     <>
@@ -499,7 +505,7 @@ export function AssistantPanel() {
             transition={spring.snappy}
             onClick={() => setOpen(true)}
             aria-label="Abrir asistente (⌘J)"
-            className="fixed right-4 bottom-[calc(5.25rem+var(--safe-bottom,0px))] z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-black/20 md:right-6 md:bottom-6"
+            className="fixed right-4 bottom-[calc(5.25rem+var(--safe-bottom,0px))] z-40 flex h-14 w-14 items-center justify-center rounded-full android:bottom-[calc(6.25rem+var(--safe-bottom,0px))] android:rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-black/20 md:right-6 md:bottom-6"
           >
             <Sparkles className="h-6 w-6" strokeWidth={1.8} />
           </motion.button>

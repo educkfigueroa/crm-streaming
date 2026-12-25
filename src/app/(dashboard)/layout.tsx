@@ -4,6 +4,7 @@ import { TabBar } from "@/components/shared/TabBar";
 import { PageTitleProvider } from "@/components/shared/PageTitle";
 import { MotionProvider } from "@/components/shared/MotionProvider";
 import { AssistantPanel } from "@/components/assistant/AssistantPanel";
+import { PlatformEffects } from "@/components/shared/PlatformEffects";
 import { Suspense, ViewTransition } from "react";
 import { ServiceWorkerRegistrar } from "@/components/notifications/ServiceWorkerRegistrar";
 import { PushPermissionDialog } from "@/components/notifications/PushPermissionDialog";
@@ -18,6 +19,7 @@ export default function DashboardLayout({
     <MotionProvider>
       <PageTitleProvider>
         <ServiceWorkerRegistrar />
+        <PlatformEffects />
         <PushPermissionDialog />
         <div className="flex h-dvh overflow-hidden bg-background">
           <Sidebar />
@@ -26,7 +28,7 @@ export default function DashboardLayout({
             className="scrollable relative flex flex-1 flex-col overflow-y-auto overscroll-contain"
           >
             <Header />
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-1 pb-[calc(9.5rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
+            <main className="mx-auto w-full max-w-6xl flex-1 xl:max-w-7xl px-4 pt-1 pb-[calc(9.5rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
               <ViewTransition
                 enter={{
                   "nav-forward": "nav-forward",
