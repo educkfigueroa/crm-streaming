@@ -4,10 +4,13 @@
   "description": "Sistema de gestión de cuentas de streaming",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#0f1119",
-  "theme_color": "#10b981",
-  "categories": ["business", "productivity"],
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/gstreaming.png",
@@ -26,6 +29,45 @@
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
+    }
+  ],
+  "id": "/",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "lang": "es-PE",
+  "dir": "ltr",
+  "shortcuts": [
+    {
+      "name": "Hoy",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/gstreaming.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Asistente",
+      "url": "/?asistente=1",
+      "icons": [
+        {
+          "src": "/gstreaming.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "url": "/clientes",
+      "icons": [
+        {
+          "src": "/gstreaming.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

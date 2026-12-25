@@ -6,11 +6,17 @@ import { AnimatedCounter } from "./AnimatedCounter";
 import { MiniSparkline } from "./MiniSparkline";
 
 interface StatsCardsProps {
+  /** En la columna lateral de escritorio: siempre 2 columnas. */
+  compact?: boolean;
   stats: DashboardStats;
   revenueData?: number[];
 }
 
-export function StatsCards({ stats, revenueData = [] }: StatsCardsProps) {
+export function StatsCards({
+  stats,
+  revenueData = [],
+  compact = false,
+}: StatsCardsProps) {
   const cards = [
     {
       title: "Cuentas",
@@ -60,7 +66,11 @@ export function StatsCards({ stats, revenueData = [] }: StatsCardsProps) {
 
   return (
     <RevealGroup
-      className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+      className={
+        compact
+          ? "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-2"
+          : "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+      }
       stagger={0.07}
     >
       {cards.map((card) => (

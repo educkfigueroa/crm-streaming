@@ -24,7 +24,7 @@ export function Header() {
       style={{ viewTransitionName: "site-header", paddingTop: "var(--safe-top, 0px)" }}
       className={cn(
         "material-bar sticky top-0 z-30 shrink-0 transition-shadow duration-200",
-        collapsed && "hairline-b"
+        collapsed && "hairline-b android:md-surface-container android:shadow-none"
       )}
     >
       <div className="relative flex h-12 items-center justify-end gap-1.5 px-3 sm:h-14 sm:px-6 lg:px-8">

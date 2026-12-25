@@ -6,9 +6,14 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { useBackToClose } from "@/hooks/useBackToClose"
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+function Dialog({ open, onOpenChange, ...props }: DialogPrimitive.Root.Props) {
+  // En Android, "atrás" cierra el diálogo (solo diálogos controlados con `open`).
+  useBackToClose(!!open, () =>
+    onOpenChange?.(false, undefined as unknown as Parameters<NonNullable<typeof onOpenChange>>[1])
+  )
+  return <DialogPrimitive.Root data-slot="dialog" open={open} onOpenChange={onOpenChange} {...props} />
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
