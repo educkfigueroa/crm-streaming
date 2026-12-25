@@ -659,9 +659,11 @@ export function AssistantPanel() {
 
                 {error && (
                   <div className="rounded-xl bg-red-500/10 px-3 py-2 text-footnote text-red-700 dark:text-red-400">
-                    {error.message.includes("429")
-                      ? "Demasiados mensajes seguidos. Espera un minuto."
-                      : "No pude responder. Revisa tu conexión e inténtalo de nuevo."}
+                    {error.message.includes("IA_SIN_SALDO")
+                      ? "El asistente no tiene saldo de IA activo. Activa el crédito de AI Gateway en Vercel (requiere registrar una tarjeta) y vuelve a intentarlo."
+                      : error.message.includes("429") || error.message.includes("IA_LIMITE")
+                        ? "Demasiados mensajes seguidos. Espera un minuto."
+                        : "No pude responder. Revisa tu conexión e inténtalo de nuevo."}
                   </div>
                 )}
               </div>
