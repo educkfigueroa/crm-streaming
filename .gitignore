@@ -47,3 +47,10 @@ dist/
 *.sync-conflict-*
 Thumbs.db
 !.env.example
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
