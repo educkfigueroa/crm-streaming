@@ -84,7 +84,7 @@ export function StatsCards({
             />
             <div className="relative flex items-center justify-between">
               <div>
-                <p className="text-[10px] sm:text-xs font-medium text-muted-foreground tracking-wide uppercase">
+                <p className="text-xs sm:text-xs font-medium text-muted-foreground tracking-wide uppercase">
                   {card.title}
                 </p>
                 <p
@@ -115,7 +115,7 @@ export function StatsCards({
                 </div>
               </div>
             </div>
-            <div className="relative mt-2 sm:mt-3 text-[10px] sm:text-xs text-muted-foreground group-hover:text-foreground transition-colors duration-300">
+            <div className="relative mt-2 sm:mt-3 text-xs sm:text-xs text-muted-foreground group-hover:text-foreground transition-colors duration-300">
               Ver detalle →
             </div>
           </Link>

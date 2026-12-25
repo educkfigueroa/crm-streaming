@@ -124,7 +124,7 @@ export function GlobalSearch() {
 
             {!loading && results.clients.length > 0 && (
               <div className="mb-2">
-                <p className="px-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+                <p className="px-1.5 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
                   Clientes
                 </p>
                 <div className="space-y-0.5">
@@ -141,7 +141,7 @@ export function GlobalSearch() {
                       {client.alias && (
                         <span className="text-xs text-muted-foreground truncate">({client.alias})</span>
                       )}
-                      <span className="ml-auto text-[10px] text-muted-foreground shrink-0">Ver suscripciones</span>
+                      <span className="ml-auto text-xs text-muted-foreground shrink-0">Ver suscripciones</span>
                     </button>
                   ))}
                 </div>
@@ -150,7 +150,7 @@ export function GlobalSearch() {
 
             {!loading && results.subscriptions.length > 0 && (
               <div>
-                <p className="px-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+                <p className="px-1.5 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
                   Suscripciones
                 </p>
                 <div className="space-y-0.5">
@@ -171,7 +171,7 @@ export function GlobalSearch() {
                         {plataforma && (
                           <span className="text-xs text-muted-foreground truncate">{plataforma}</span>
                         )}
-                        <span className="ml-auto text-[10px] text-muted-foreground shrink-0">
+                        <span className="ml-auto text-xs text-muted-foreground shrink-0">
                           {sub.clients?.nombre_completo ?? "Sin cliente"}
                         </span>
                       </button>
@@ -183,7 +183,7 @@ export function GlobalSearch() {
 
             {!loading && results.accounts.length > 0 && (
               <div>
-                <p className="px-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+                <p className="px-1.5 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
                   Cuentas
                 </p>
                 <div className="space-y-0.5">

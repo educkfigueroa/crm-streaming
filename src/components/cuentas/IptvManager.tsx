@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { createAccount, updateAccount, deleteAccount } from "@/lib/actions/accounts";
 import type { Account } from "@/types";
+import { useConfirm } from "@/components/shared/useConfirm";
 
 interface IptvManagerProps {
   accounts: Account[];
@@ -82,8 +83,10 @@ export function IptvManager({ accounts, onUpdate }: IptvManagerProps) {
     onUpdate();
   };
 
+  const [confirmDialog, confirm] = useConfirm();
+
   const handleDelete = async (id: string) => {
-    if (confirm("¿Eliminar este servidor IPTV?")) {
+    if (await confirm({ title: "¿Eliminar este servidor IPTV?", description: "Se eliminará el servidor y no se puede deshacer." })) {
       await deleteAccount(id);
       onUpdate();
     }
@@ -91,6 +94,7 @@ export function IptvManager({ accounts, onUpdate }: IptvManagerProps) {
 
   return (
     <div className="rounded-2xl p-6 bg-card shadow-card">
+      {confirmDialog}
       <div className="flex items-center gap-3 mb-4">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10">
           <Radio className="h-5 w-5 text-blue-500 dark:text-blue-400" />
@@ -101,7 +105,7 @@ export function IptvManager({ accounts, onUpdate }: IptvManagerProps) {
         </div>
         <button
           onClick={() => handleOpen()}
-          className="ml-auto h-7 w-7 rounded-lg bg-blue-500/10 text-blue-500 dark:text-blue-400 hover:bg-blue-500/20 flex items-center justify-center transition-colors"
+          className="ml-auto h-9 w-9 rounded-lg bg-blue-500/10 text-blue-500 dark:text-blue-400 hover:bg-blue-500/20 flex items-center justify-center transition-colors"
           title="Agregar servidor"
         >
           <Plus className="h-4 w-4" />

@@ -139,7 +139,7 @@ function SuscripcionesContent() {
           ].map((s) => (
             <div key={s.label} className="rounded-xl border border-border/50 bg-card p-4">
               <p className={`text-2xl font-bold tracking-tight ${s.valueClass}`}>{s.value}</p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">{s.label}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{s.label}</p>
             </div>
           ))}
         </div>

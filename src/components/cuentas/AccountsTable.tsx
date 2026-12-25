@@ -35,6 +35,7 @@ import {
   renewSubscription,
 } from "@/lib/actions/subscriptions";
 import type { Account, Subscription, SubscriptionWithDetails } from "@/types";
+import { useConfirm } from "@/components/shared/useConfirm";
 
 interface AccountsTableProps {
   accounts: Account[];
@@ -129,7 +130,7 @@ function FieldRow({
   return (
     <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-background/50 px-3 py-2">
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">{label}</p>
         <p className="text-xs font-mono text-foreground truncate">{value}</p>
       </div>
       {onCopy && (
@@ -161,7 +162,7 @@ function MiniStat({
 }) {
   return (
     <div className="rounded-lg border border-border/50 bg-background/50 p-2 text-center">
-      <p className="text-[10px] text-muted-foreground truncate">{label}</p>
+      <p className="text-xs text-muted-foreground truncate">{label}</p>
       <p className={cn("text-xs font-semibold truncate", highlight ? "text-amber-500 dark:text-amber-400" : "text-foreground")}>
         {value}
       </p>
@@ -201,7 +202,7 @@ function AccountDetailsPanel({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold text-foreground">Detalles de la cuenta</h3>
-        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground" onClick={onClose}>
+        <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground" onClick={onClose}>
           <X className="h-4 w-4" />
         </Button>
       </div>
@@ -212,7 +213,7 @@ function AccountDetailsPanel({
             <Image src={logo} alt={plataforma?.label ?? ""} fill className="object-contain p-1" />
           </div>
         ) : (
-          <div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold", getPlatformColorClasses(colorKey).badge)}>
+          <div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xs font-bold", getPlatformColorClasses(colorKey).badge)}>
             {initials}
           </div>
         )}
@@ -269,7 +270,7 @@ function AccountDetailsPanel({
       </div>
 
       <div className="space-y-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
           Perfiles asignados ({accountSubs.length}/{account.total_perfiles})
         </p>
         {accountSubs.length === 0 ? (
@@ -297,7 +298,7 @@ function AccountDetailsPanel({
                     <p className="text-[12px] text-muted-foreground">Vence {formatDate(sub.fecha_vencimiento)}</p>
                   </button>
                   <div className="flex shrink-0 items-center gap-0.5">
-                    <Badge variant="outline" className={`${PROFILE_BADGE[status]} text-[10px] shrink-0`}>
+                    <Badge variant="outline" className={`${PROFILE_BADGE[status]} text-xs shrink-0`}>
                       {getProfileLabel(status)}
                     </Badge>
                     <Button
@@ -408,8 +409,10 @@ export function AccountsTable({
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const [confirmDialog, confirm] = useConfirm();
+
   const handleDelete = async (id: string) => {
-    if (confirm("¿Estás seguro de eliminar esta cuenta?")) {
+    if (await confirm({ title: "¿Eliminar esta cuenta?", description: "Se eliminará la cuenta y no se puede deshacer." })) {
       dispatchOptimistic({ type: "delete", id });
       const result = await deleteAccount(id);
       if (result.error) {
@@ -467,7 +470,7 @@ export function AccountsTable({
   };
 
   const handleSubDelete = async (sub: Subscription) => {
-    if (confirm(`¿Estás seguro de eliminar la suscripción "${sub.nombre_perfil}"?`)) {
+    if (await confirm({ title: `¿Eliminar el perfil "${sub.nombre_perfil}"?`, description: "Se eliminará este perfil y no se puede deshacer." })) {
       const result = await deleteSubscription(sub.id);
       if (result.error) {
         toast.error(result.error);
@@ -574,6 +577,7 @@ export function AccountsTable({
 
   return (
     <>
+      {confirmDialog}
       <div className="flex flex-col lg:flex-row items-start">
         <div className="w-full lg:flex-1 lg:min-w-0 transition-all duration-300 ease-in-out">
           <div className="space-y-4">
@@ -707,7 +711,7 @@ export function AccountsTable({
                                 {account.fecha_vencimiento_proveedor ? formatDate(account.fecha_vencimiento_proveedor) : "-"}
                               </span>
                               {isCuentaVencida(account) && (
-                                <Badge variant="outline" className="border-red-500/40 text-red-500 dark:text-red-400 text-[10px] font-semibold">
+                                <Badge variant="outline" className="border-red-500/40 text-red-500 dark:text-red-400 text-xs font-semibold">
                                   Vencida
                                 </Badge>
                               )}
@@ -719,7 +723,7 @@ export function AccountsTable({
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="h-7 w-7 text-muted-foreground hover:text-blue-500 dark:hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-all duration-200"
+                                  className="h-9 w-9 text-muted-foreground hover:text-blue-500 dark:hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-all duration-200"
                                   title="Abrir plataforma"
                                   onClick={(e) => { e.stopPropagation(); window.open(plataformaUrl, "_blank", "noopener,noreferrer"); }}
                                 >
@@ -730,7 +734,7 @@ export function AccountsTable({
                                 variant="ghost"
                                 size="icon"
                                 className={cn(
-                                  "h-7 w-7 rounded-lg transition-all duration-200",
+                                  "h-9 w-9 rounded-lg transition-all duration-200",
                                   account.cuenta_vencida
                                     ? "text-red-500 dark:text-red-400 hover:bg-red-500/10"
                                     : "text-muted-foreground hover:text-red-500 dark:hover:text-red-400 hover:bg-red-500/10"
@@ -743,7 +747,7 @@ export function AccountsTable({
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-all duration-200"
+                                className="h-9 w-9 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-all duration-200"
                                 onClick={(e) => { e.stopPropagation(); handleEdit(account); }}
                               >
                                 <Edit className="h-3.5 w-3.5" />
@@ -751,7 +755,7 @@ export function AccountsTable({
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="h-7 w-7 text-muted-foreground hover:text-red-500 dark:hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all duration-200"
+                                className="h-9 w-9 text-muted-foreground hover:text-red-500 dark:hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all duration-200"
                                 onClick={(e) => { e.stopPropagation(); handleDelete(account.id); }}
                               >
                                 <Trash2 className="h-3.5 w-3.5" />

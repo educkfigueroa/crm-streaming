@@ -84,7 +84,7 @@ export function ExpirationTimeline({ subscriptions }: ExpirationTimelineProps) {
                   <p className={`text-sm font-bold tabular-nums ${getTextColor(days)}`}>
                     {days <= 0 ? "Hoy" : `${days}d`}
                   </p>
-                  <p className="text-[10px] text-muted-foreground tabular-nums">
+                  <p className="text-xs text-muted-foreground tabular-nums">
                     {formatDateOnly(sub.fecha_vencimiento, "es-PE", { day: "2-digit", month: "short" })}
                   </p>
                 </div>
