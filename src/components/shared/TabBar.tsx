@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { spring } from "@/lib/motion";
-import { PRIMARY_NAV, isActive, transitionFor } from "./nav";
+import { MOBILE_TABS, isActive, transitionFor } from "./nav";
 
 /**
  * Barra de navegación inferior del celular.
@@ -23,24 +23,24 @@ export function TabBar() {
       className="material-bar hairline-t fixed inset-x-0 bottom-0 z-40 md:hidden android:md-surface-container android:shadow-none"
     >
       <ul
-        className="mx-auto grid max-w-md grid-cols-3 px-2 pt-1.5 android:pt-3"
-        style={{ paddingBottom: "calc(0.375rem + var(--safe-bottom, 0px))" }}
+        className="mx-auto grid max-w-md grid-cols-4 px-1 pt-1 android:pt-2"
+        style={{ paddingBottom: "calc(0.25rem + var(--safe-bottom, 0px))" }}
       >
-        {PRIMARY_NAV.map((item) => {
+        {MOBILE_TABS.map((item) => {
           const active = isActive(pathname, item.href);
           return (
-            <li key={item.href}>
+            <li key={item.href} className="min-w-0">
               <Link
                 href={item.href}
                 transitionTypes={transitionFor(pathname, item.href)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "pressable flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10.5px] font-medium tracking-tight",
-                  "android:gap-1 android:pb-2 android:text-[12px] android:tracking-normal",
+                  "pressable flex flex-col items-center justify-center gap-px rounded-xl py-0.5 text-xs font-medium",
+                  "android:gap-0.5 android:text-xs android:tracking-normal",
                   active ? "text-primary android:text-foreground" : "text-muted-foreground"
                 )}
               >
-                <span className="relative flex h-7 w-16 items-center justify-center android:h-8">
+                <span className="relative flex h-6 w-12 items-center justify-center android:h-7 android:w-14">
                   {/* Indicador de Material 3 (solo Android) */}
                   {active && (
                     <motion.span
@@ -58,12 +58,14 @@ export function TabBar() {
                     className="relative flex"
                   >
                     <item.icon
-                      className="h-[22px] w-[22px] android:h-6 android:w-6"
+                      className="h-5 w-5 android:h-5 android:w-5"
                       strokeWidth={active ? 2.2 : 1.7}
                     />
                   </motion.span>
                 </span>
-                <span className={cn(active && "android:font-semibold")}>{item.short}</span>
+                <span className={cn("max-w-full truncate", active && "android:font-semibold")}>
+                  {item.short}
+                </span>
               </Link>
             </li>
           );

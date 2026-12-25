@@ -32,7 +32,7 @@ export default function DashboardLayout({
               className="scrollable relative flex flex-1 flex-col overflow-y-auto overscroll-contain"
             >
               <Header />
-              <main className="mx-auto w-full max-w-6xl flex-1 xl:max-w-7xl px-4 pt-1 pb-[calc(9.5rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
+              <main className="mx-auto w-full max-w-6xl flex-1 xl:max-w-7xl px-4 pt-1 pb-[calc(7.5rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
                 <ViewTransition
                   enter={{
                     "nav-forward": "nav-forward",
