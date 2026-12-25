@@ -3,13 +3,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, Plus } from "lucide-react";
+import { useNewSale } from "@/components/sales/NewSale";
 import { motion } from "motion/react";
 import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/lib/actions/auth";
 import {
   PRIMARY_NAV,
+  SECONDARY_NAV,
   SETTINGS_NAV,
   isActive,
   transitionFor,
@@ -54,6 +56,7 @@ function SidebarLink({ item, pathname }: { item: NavItem; pathname: string }) {
 /** Barra lateral translúcida para la computadora (estilo macOS). */
 export function Sidebar() {
   const pathname = usePathname();
+  const { openSale } = useNewSale();
 
   return (
     <aside
@@ -73,11 +76,28 @@ export function Sidebar() {
         </span>
       </div>
 
+      <div className="px-2.5 pt-1 pb-3">
+        <button
+          type="button"
+          onClick={() => openSale()}
+          className="pressable flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-primary text-[13.5px] font-semibold text-primary-foreground"
+        >
+          <Plus className="h-4 w-4" strokeWidth={2.4} />
+          Nueva venta
+        </button>
+      </div>
+
       <nav
         aria-label="Navegación principal"
-        className="flex-1 space-y-0.5 px-2.5 py-2"
+        className="flex-1 space-y-0.5 px-2.5 py-1"
       >
         {PRIMARY_NAV.map((item) => (
+          <SidebarLink key={item.href} item={item} pathname={pathname} />
+        ))}
+        <p className="px-2.5 pt-5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Consultar
+        </p>
+        {SECONDARY_NAV.map((item) => (
           <SidebarLink key={item.href} item={item} pathname={pathname} />
         ))}
       </nav>

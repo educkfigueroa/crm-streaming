@@ -2,136 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { toast } from "sonner";
-import { CheckCircle2, MessageCircle, RotateCw } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { rowExit, spring } from "@/lib/motion";
 import type { SubscriptionWithDetails } from "@/types";
 import type { TodayAgenda as Agenda } from "@/lib/actions/dashboard";
-import { renewSubscription, undoRenewal } from "@/lib/actions/subscriptions";
-import { getPlataformaByValue } from "@/lib/constants";
 import {
-  generateExpiryMessage,
-  generateRenewalMessage,
-  getWhatsAppUrl,
-} from "@/lib/whatsapp";
-import { cn, daysUntil, formatDateOnly } from "@/lib/utils";
-import { invalidate } from "@/lib/client-cache";
-import { haptic } from "@/lib/platform";
-
-function clientOf(sub: SubscriptionWithDetails) {
-  return (sub.clients ?? {}) as {
-    id?: string;
-    nombre_completo?: string;
-    alias?: string | null;
-    whatsapp?: string | null;
-  };
-}
-
-function dueLabel(days: number): {
-  text: string;
-  tone: "red" | "amber" | "muted";
-} {
-  if (days < 0) {
-    const n = -days;
-    return {
-      text: n === 1 ? "Venció ayer" : `Venció hace ${n} días`,
-      tone: "red",
-    };
-  }
-  if (days === 0) return { text: "Vence hoy", tone: "red" };
-  if (days === 1) return { text: "Vence mañana", tone: "amber" };
-  return { text: `En ${days} días`, tone: days <= 3 ? "amber" : "muted" };
-}
-
-const TONE: Record<"red" | "amber" | "muted", string> = {
-  red: "text-red-600 dark:text-red-400",
-  amber: "text-amber-600 dark:text-amber-400",
-  muted: "text-muted-foreground",
-};
-
-function AgendaRow({
-  sub,
-  onRenew,
-  pending,
-}: {
-  sub: SubscriptionWithDetails;
-  onRenew: (sub: SubscriptionWithDetails) => void;
-  pending: boolean;
-}) {
-  const client = clientOf(sub);
-  const days = daysUntil(sub.fecha_vencimiento);
-  const due = dueLabel(days);
-  const platform = sub.accounts
-    ? (getPlataformaByValue(sub.accounts.plataforma)?.label ??
-      sub.accounts.plataforma)
-    : "Sin cuenta";
-  const message =
-    days < 0 ? generateExpiryMessage(sub) : generateRenewalMessage(sub);
-  const name = client.nombre_completo ?? "Sin cliente";
-
-  return (
-    <motion.li
-      layout="position"
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={rowExit}
-      transition={spring.gentle}
-      className="flex items-center gap-3 overflow-hidden px-4 py-3"
-    >
-      <Link
-        href={
-          client.id ? `/suscripciones?cliente=${client.id}` : "/suscripciones"
-        }
-        className="min-w-0 flex-1"
-      >
-        <p className="truncate text-[15px] font-medium text-foreground">
-          {name}
-          {client.alias ? (
-            <span className="font-normal text-muted-foreground">
-              {" "}
-              · {client.alias}
-            </span>
-          ) : null}
-        </p>
-        <p className="truncate text-footnote text-muted-foreground">
-          {platform} · {sub.nombre_perfil}
-        </p>
-        <p className={cn("text-footnote font-medium", TONE[due.tone])}>
-          {due.text}
-        </p>
-      </Link>
-
-      <div className="flex shrink-0 items-center gap-1.5">
-        {client.whatsapp ? (
-          <a
-            href={getWhatsAppUrl(client.whatsapp, message)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Escribir a ${name} por WhatsApp`}
-            className="pressable flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-          >
-            <MessageCircle className="h-[18px] w-[18px]" strokeWidth={1.8} />
-          </a>
-        ) : null}
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => onRenew(sub)}
-          aria-label={`Renovar ${sub.nombre_perfil} un mes`}
-          className="pressable flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground disabled:opacity-50"
-        >
-          <RotateCw
-            className={cn("h-3.5 w-3.5", pending && "animate-spin")}
-            strokeWidth={2.2}
-          />
-          Renovar
-        </button>
-      </div>
-    </motion.li>
-  );
-}
+  SubscriptionRow,
+  renewWithUndo,
+} from "@/components/subscriptions/SubscriptionRow";
 
 function Section({
   title,
@@ -161,7 +39,7 @@ function Section({
           <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card shadow-card">
             <AnimatePresence initial={false}>
               {items.map((sub) => (
-                <AgendaRow
+                <SubscriptionRow
                   key={sub.id}
                   sub={sub}
                   onRenew={onRenew}
@@ -204,42 +82,15 @@ export function TodayAgenda({ agenda }: { agenda: Agenda }) {
     // Optimista: la fila desaparece al instante y vuelve si el servidor falla.
     setPendingId(sub.id);
     setHidden((prev) => new Set(prev).add(sub.id));
-    const result = await renewSubscription(sub.id, 1);
+    await renewWithUndo(sub, {
+      onFail: () => show(sub.id),
+      onDone: () => startTransition(() => router.refresh()),
+      onUndone: () => {
+        show(sub.id);
+        startTransition(() => router.refresh());
+      },
+    });
     setPendingId(null);
-    if (result.error || !result.newExpiry) {
-      show(sub.id);
-      toast.error(result.error ?? "No se pudo renovar");
-      return;
-    }
-    haptic();
-    invalidate("subscriptions");
-    startTransition(() => router.refresh());
-
-    const name = clientOf(sub).nombre_completo ?? sub.nombre_perfil;
-    const until = formatDateOnly(result.newExpiry, "es-PE", {
-      day: "numeric",
-      month: "short",
-    });
-    const previous = result.previous;
-    toast.success(`${name} renovado hasta el ${until}`, {
-      duration: 6000,
-      action: previous
-        ? {
-            label: "Deshacer",
-            onClick: async () => {
-              const undo = await undoRenewal(sub.id, previous);
-              if (undo.error) {
-                toast.error(undo.error);
-                return;
-              }
-              show(sub.id);
-              invalidate("subscriptions");
-              startTransition(() => router.refresh());
-              toast("Renovación deshecha");
-            },
-          }
-        : undefined,
-    });
   };
 
   return (

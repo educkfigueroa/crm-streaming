@@ -1,5 +1,15 @@
 import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { extendTailwindMerge } from "tailwind-merge"
+
+// Tamaños de texto propios (escala de iOS en globals.css): sin esto, tailwind-merge
+// los confundía con colores y los descartaba al combinarlos con text-<color>.
+const twMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      "font-size": ["text-large-title", "text-title-2", "text-headline", "text-footnote"],
+    },
+  },
+})
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))

@@ -1,4 +1,4 @@
-import { CalendarCheck, FileText, Settings, Tv, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, CalendarCheck, FileText, Settings, Tv, Users, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   name: string;
@@ -11,9 +11,14 @@ export interface NavItem {
 /** Pestañas principales (barra inferior en el celular, barra lateral en la computadora). */
 export const PRIMARY_NAV: NavItem[] = [
   { name: "Hoy", short: "Hoy", href: "/", icon: CalendarCheck },
-  { name: "Suscripciones", short: "Suscripciones", href: "/suscripciones", icon: FileText },
   { name: "Clientes", short: "Clientes", href: "/clientes", icon: Users },
   { name: "Cuentas", short: "Cuentas", href: "/cuentas", icon: Tv },
+];
+
+/** Secciones de consulta (barra lateral en escritorio; enlaces desde "Hoy" en el celular). */
+export const SECONDARY_NAV: NavItem[] = [
+  { name: "Estadísticas", short: "Estadísticas", href: "/estadisticas", icon: BarChart3 },
+  { name: "Todas las suscripciones", short: "Suscripciones", href: "/suscripciones", icon: FileText },
 ];
 
 export const SETTINGS_NAV: NavItem = {
@@ -23,7 +28,7 @@ export const SETTINGS_NAV: NavItem = {
   icon: Settings,
 };
 
-const ORDER = [...PRIMARY_NAV, SETTINGS_NAV].map((i) => i.href);
+const ORDER = [...PRIMARY_NAV, ...SECONDARY_NAV, SETTINGS_NAV].map((i) => i.href);
 
 export function isActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);

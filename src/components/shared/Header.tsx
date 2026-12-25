@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Settings } from "lucide-react";
+import { Plus, Settings } from "lucide-react";
+import { useNewSale } from "@/components/sales/NewSale";
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "@/components/mode-toggle";
 import { PushManager } from "@/components/notifications/PushManager";
@@ -18,13 +19,18 @@ export function Header() {
   const pathname = usePathname();
   const { title, collapsed } = usePageTitle();
   const onSettings = isActive(pathname, SETTINGS_NAV.href);
+  const { openSale } = useNewSale();
 
   return (
     <header
-      style={{ viewTransitionName: "site-header", paddingTop: "var(--safe-top, 0px)" }}
+      style={{
+        viewTransitionName: "site-header",
+        paddingTop: "var(--safe-top, 0px)",
+      }}
       className={cn(
         "material-bar sticky top-0 z-30 shrink-0 transition-shadow duration-200",
-        collapsed && "hairline-b android:md-surface-container android:shadow-none"
+        collapsed &&
+          "hairline-b android:md-surface-container android:shadow-none",
       )}
     >
       <div className="relative flex h-12 items-center justify-end gap-1.5 px-3 sm:h-14 sm:px-6 lg:px-8">
@@ -32,13 +38,21 @@ export function Header() {
           aria-hidden={!collapsed}
           className={cn(
             "pointer-events-none absolute left-4 right-auto text-left text-headline text-foreground transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:left-6 lg:left-8",
-            collapsed ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
+            collapsed ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
           )}
         >
           {title}
         </span>
 
         <div className="relative flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => openSale()}
+            aria-label="Nueva venta"
+            className="pressable flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground md:hidden"
+          >
+            <Plus className="h-5 w-5" strokeWidth={2.4} />
+          </button>
           <GlobalSearch />
           <PushManager />
           <ModeToggle />
@@ -49,7 +63,9 @@ export function Header() {
             aria-current={onSettings ? "page" : undefined}
             className={cn(
               "pressable flex h-9 w-9 items-center justify-center rounded-full md:hidden",
-              onSettings ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"
+              onSettings
+                ? "bg-primary/15 text-primary"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Settings className="h-5 w-5" strokeWidth={1.8} />
