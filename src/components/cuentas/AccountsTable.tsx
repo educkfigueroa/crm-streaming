@@ -233,7 +233,7 @@ function AccountDetailsPanel({
         />
         <FieldRow
           label="Contraseña"
-          value={contrasena ? "••••••••••" : "-"}
+          value={contrasena ? "********" : "-"}
           onCopy={contrasena ? () => onCopy(contrasena, `a-pass-${account.id}`) : undefined}
           copied={copiedId === `a-pass-${account.id}`}
         />
@@ -490,7 +490,7 @@ export function AccountsTable({
 
   const mascararContrasena = (pass: string) => {
     if (!pass) return "";
-    return "•••••";
+    return "********";
   };
 
   const getVencimientoColor = (fecha: string | null) => {

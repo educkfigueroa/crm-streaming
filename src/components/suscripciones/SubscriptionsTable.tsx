@@ -349,14 +349,14 @@ function DetailsPanel({
         />
         <FieldRow
           label="Contraseña"
-          value={contraseña ? "••••••••••" : "-"}
+          value={contraseña ? "********" : "-"}
           onCopy={contraseña ? () => onCopy(contraseña, `d-pass-${sub.id}`) : undefined}
           copied={copiedId === `d-pass-${sub.id}`}
         />
         {sub.pin_perfil && (
           <FieldRow
             label="Pin"
-            value={sub.pin_perfil}
+            value="********"
             onCopy={() => onCopy(sub.pin_perfil!, `d-pin-${sub.id}`)}
             copied={copiedId === `d-pin-${sub.id}`}
           />
