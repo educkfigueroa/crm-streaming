@@ -94,7 +94,7 @@ export function Sidebar() {
         {PRIMARY_NAV.map((item) => (
           <SidebarLink key={item.href} item={item} pathname={pathname} />
         ))}
-        <p className="px-2.5 pt-5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="px-2.5 pt-5 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Consultar
         </p>
         {SECONDARY_NAV.map((item) => (

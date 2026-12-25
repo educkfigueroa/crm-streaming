@@ -130,7 +130,7 @@ export function ExpirationCalendar({ subscriptions }: ExpirationCalendarProps) {
       {/* Day names */}
       <div className="grid grid-cols-7 gap-1">
         {DAY_NAMES.map((day) => (
-          <div key={day} className="text-center text-[10px] font-semibold text-muted-foreground uppercase py-1">
+          <div key={day} className="text-center text-xs font-semibold text-muted-foreground uppercase py-1">
             {day}
           </div>
         ))}
@@ -206,10 +206,10 @@ export function ExpirationCalendar({ subscriptions }: ExpirationCalendarProps) {
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${getPlatformColorClasses(colorKey).dot}`} />
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {getClientName(sub)}
                       </span>
-                      <span className={`text-[10px] font-bold tabular-nums ${getColorText(days)}`}>
+                      <span className={`text-xs font-bold tabular-nums ${getColorText(days)}`}>
                         {days < 0 ? `Vencido · ${Math.abs(days)}d` : days === 0 ? "Vence hoy" : `${days}d`}
                       </span>
                     </div>

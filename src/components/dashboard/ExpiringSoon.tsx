@@ -67,7 +67,7 @@ export function ExpiringSoon({ subscriptions }: ExpiringSoonProps) {
               <p className={`text-xs font-semibold ${getExpiryColor(days)}`}>
                 {days <= 0 ? "Vencido" : days === 1 ? "1 día" : `${days} días`}
               </p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {formatDateOnly(sub.fecha_vencimiento, "es-PE", { day: "2-digit", month: "short" })}
               </p>
             </div>
