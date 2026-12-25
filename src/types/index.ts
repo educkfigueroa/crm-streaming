@@ -11,6 +11,7 @@ export interface Account {
   url_server: string | null;
   url_panel_iptv: string | null;
   usuario_xtream: string | null;
+  cuenta_vencida: boolean;
   created_at: string;
   updated_at: string;
 }

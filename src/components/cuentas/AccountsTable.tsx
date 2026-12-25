@@ -3,7 +3,7 @@
 import { useState, useOptimistic } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Trash2, Edit, RotateCw, Copy, Check, ExternalLink, Mail, KeyRound, X } from "lucide-react";
+import { Trash2, Edit, RotateCw, Copy, Check, ExternalLink, Mail, KeyRound, X, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -29,7 +29,7 @@ import { getPlataformaByValue, getPlataformaLogo, getPlatformColorClasses, MONED
 import { AccountForm } from "./AccountForm";
 import { AccountsFilterBar } from "./AccountsFilterBar";
 import { SubscriptionForm } from "../suscripciones/SubscriptionForm";
-import { deleteAccount } from "@/lib/actions/accounts";
+import { deleteAccount, setCuentaVencida } from "@/lib/actions/accounts";
 import {
   deleteSubscription,
   renewSubscription,
@@ -501,7 +501,23 @@ export function AccountsTable({
     return "text-emerald-500 dark:text-emerald-400";
   };
 
-  const getAccountProfiles = (accountId: string, totalPerfiles: number) => {
+  // Vencida si el operador la marcó o si el vencimiento del proveedor ya pasó.
+  const isCuentaVencida = (a: Account) =>
+    a.cuenta_vencida ||
+    (!!a.fecha_vencimiento_proveedor && getDaysUntilExpiry(a.fecha_vencimiento_proveedor) <= 0);
+
+  const handleToggleVencida = async (account: Account) => {
+    const next = !account.cuenta_vencida;
+    const result = await setCuentaVencida(account.id, next);
+    if (result.error) {
+      toast.error(result.error);
+    } else {
+      toast.success(next ? "Cuenta marcada como vencida" : "Marca de vencida quitada");
+    }
+    onDataChange?.();
+  };
+
+  const getAccountProfiles =(accountId: string, totalPerfiles: number) => {
     const accountSubs = subscriptions
       .filter((s) => s.cuenta_id === accountId)
       .sort((a, b) => new Date(a.fecha_vencimiento).getTime() - new Date(b.fecha_vencimiento).getTime());
@@ -686,9 +702,16 @@ export function AccountsTable({
                             {account.precio_costo ? `${MONEDA} ${account.precio_costo.toFixed(2)}` : "-"}
                           </TableCell>
                           <TableCell className="py-1">
-                            <span className={`font-medium text-sm ${getVencimientoColor(account.fecha_vencimiento_proveedor)}`}>
-                              {account.fecha_vencimiento_proveedor ? formatDate(account.fecha_vencimiento_proveedor) : "-"}
-                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <span className={`font-medium text-sm ${getVencimientoColor(account.fecha_vencimiento_proveedor)}`}>
+                                {account.fecha_vencimiento_proveedor ? formatDate(account.fecha_vencimiento_proveedor) : "-"}
+                              </span>
+                              {isCuentaVencida(account) && (
+                                <Badge variant="outline" className="border-red-500/40 text-red-500 dark:text-red-400 text-[10px] font-semibold">
+                                  Vencida
+                                </Badge>
+                              )}
+                            </div>
                           </TableCell>
                           <TableCell className="text-right py-1">
                             <div className="flex items-center justify-end gap-0.5">
@@ -703,6 +726,20 @@ export function AccountsTable({
                                   <ExternalLink className="h-3.5 w-3.5" />
                                 </Button>
                               )}
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className={cn(
+                                  "h-7 w-7 rounded-lg transition-all duration-200",
+                                  account.cuenta_vencida
+                                    ? "text-red-500 dark:text-red-400 hover:bg-red-500/10"
+                                    : "text-muted-foreground hover:text-red-500 dark:hover:text-red-400 hover:bg-red-500/10"
+                                )}
+                                title={account.cuenta_vencida ? "Quitar marca de vencida" : "Marcar como vencida"}
+                                onClick={(e) => { e.stopPropagation(); handleToggleVencida(account); }}
+                              >
+                                <ShieldAlert className="h-3.5 w-3.5" />
+                              </Button>
                               <Button
                                 variant="ghost"
                                 size="icon"

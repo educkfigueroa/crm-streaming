@@ -114,6 +114,25 @@ export async function updateAccount(
   return { success: true };
 }
 
+export async function setCuentaVencida(
+  id: string,
+  vencida: boolean
+): Promise<{ error?: string; success?: boolean }> {
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("accounts")
+    .update({ cuenta_vencida: vencida, updated_at: new Date().toISOString() })
+    .eq("id", id);
+
+  if (error) {
+    console.error("Error updating cuenta_vencida:", error);
+    return { error: "Error al actualizar el estado de la cuenta" };
+  }
+
+  return { success: true };
+}
+
 export async function deleteAccount(
   id: string
 ): Promise<{ error?: string; success?: boolean }> {
