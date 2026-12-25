@@ -31,7 +31,7 @@ export function Header() {
         <span
           aria-hidden={!collapsed}
           className={cn(
-            "pointer-events-none absolute inset-x-0 text-center text-headline text-foreground transition-all duration-200 md:left-6 md:right-auto md:text-left",
+            "pointer-events-none absolute left-4 right-auto text-left text-headline text-foreground transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] sm:left-6 lg:left-8",
             collapsed ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
           )}
         >

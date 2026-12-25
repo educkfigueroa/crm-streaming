@@ -8,18 +8,26 @@ import {
   getTodayAgenda,
 } from "@/lib/actions/dashboard";
 import { StatsCards } from "@/components/dashboard/StatsCards";
-import { RevenueChart, StatusPieChart } from "@/components/dashboard/LazyCharts";
+import {
+  RevenueChart,
+  StatusPieChart,
+} from "@/components/dashboard/LazyCharts";
 import { ExpirationCalendar } from "@/components/dashboard/ExpirationCalendar";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
 import { DashboardRefresh } from "@/components/dashboard/DashboardRefresh";
 import { TodayAgenda } from "@/components/hoy/TodayAgenda";
 import { PageTitle } from "@/components/shared/PageTitle";
+import { Reveal } from "@/components/motion/Reveal";
 import { formatDateOnly, todayDateOnly } from "@/lib/utils";
 import { Calendar, PieChart } from "lucide-react";
 
 async function AgendaSection() {
   const agenda = await getTodayAgenda();
-  return <TodayAgenda agenda={agenda} />;
+  return (
+    <Reveal delay={0.1}>
+      <TodayAgenda agenda={agenda} />
+    </Reveal>
+  );
 }
 
 async function SummarySection() {
@@ -34,33 +42,45 @@ async function SummarySection() {
   return (
     <>
       <section aria-label="Resumen" className="space-y-3">
-        <h2 className="text-title-2 text-foreground">Resumen</h2>
+        <Reveal y={16}>
+          <h2 className="text-title-2 text-foreground">Resumen</h2>
+        </Reveal>
         <StatsCards stats={stats} revenueData={revenueSparkline} />
       </section>
 
-      <RevenueChart data={monthlyRevenue} financial={financial} />
+      <Reveal y={40}>
+        <RevenueChart data={monthlyRevenue} financial={financial} />
+      </Reveal>
 
-      <CollapsibleSection
-        title="Calendario de vencimientos"
-        subtitle="Vista mensual"
-        icon={<Calendar className="h-5 w-5 text-amber-500 dark:text-amber-400" />}
-        defaultOpen={false}
-      >
-        <ExpirationCalendar subscriptions={calendarSubs} />
-      </CollapsibleSection>
+      <Reveal y={32}>
+        <CollapsibleSection
+          title="Calendario de vencimientos"
+          subtitle="Vista mensual"
+          icon={
+            <Calendar className="h-5 w-5 text-amber-500 dark:text-amber-400" />
+          }
+          defaultOpen={false}
+        >
+          <ExpirationCalendar subscriptions={calendarSubs} />
+        </CollapsibleSection>
+      </Reveal>
 
-      <CollapsibleSection
-        title="Estado de suscripciones"
-        subtitle="Distribución actual"
-        icon={<PieChart className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />}
-        defaultOpen={false}
-      >
-        <StatusPieChart
-          activas={stats.suscripcionesActivas}
-          porVencer={stats.porVencer}
-          vencidas={stats.vencidas}
-        />
-      </CollapsibleSection>
+      <Reveal y={32}>
+        <CollapsibleSection
+          title="Estado de suscripciones"
+          subtitle="Distribución actual"
+          icon={
+            <PieChart className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />
+          }
+          defaultOpen={false}
+        >
+          <StatusPieChart
+            activas={stats.suscripcionesActivas}
+            porVencer={stats.porVencer}
+            vencidas={stats.vencidas}
+          />
+        </CollapsibleSection>
+      </Reveal>
     </>
   );
 }
@@ -100,7 +120,10 @@ export default async function TodayPage() {
   return (
     <DashboardRefresh>
       <div className="space-y-8">
-        <PageTitle title="Hoy" subtitle={fecha.charAt(0).toUpperCase() + fecha.slice(1)} />
+        <PageTitle
+          title="Hoy"
+          subtitle={fecha.charAt(0).toUpperCase() + fecha.slice(1)}
+        />
 
         {/* La agenda llega primero; el resumen y los gráficos se transmiten después. */}
         <Suspense fallback={<AgendaSkeleton />}>

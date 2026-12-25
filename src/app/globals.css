@@ -394,12 +394,20 @@
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+    filter: none;
   }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
 }
 
 @keyframes fadeIn {
@@ -418,7 +426,7 @@
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp 0.4s ease-out forwards;
+  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   opacity: 0;
 }
 
@@ -437,16 +445,22 @@
 .animate-stagger-8 { animation-delay: 0.4s; }
 
 /* Lista de filas animada (tablas) */
+/* Listas: cada fila aparece un poco después que la anterior (estilo apple.com) */
 .stagger-children > * {
-  animation: fadeInUp 0.35s ease-out both;
+  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.stagger-children > *:nth-child(2) { animation-delay: 0.03s; }
-.stagger-children > *:nth-child(3) { animation-delay: 0.06s; }
-.stagger-children > *:nth-child(4) { animation-delay: 0.09s; }
-.stagger-children > *:nth-child(5) { animation-delay: 0.12s; }
-.stagger-children > *:nth-child(6) { animation-delay: 0.15s; }
-.stagger-children > *:nth-child(7) { animation-delay: 0.18s; }
-.stagger-children > *:nth-child(8) { animation-delay: 0.21s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.045s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.090s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.135s; }
+.stagger-children > *:nth-child(5) { animation-delay: 0.180s; }
+.stagger-children > *:nth-child(6) { animation-delay: 0.225s; }
+.stagger-children > *:nth-child(7) { animation-delay: 0.270s; }
+.stagger-children > *:nth-child(8) { animation-delay: 0.315s; }
+.stagger-children > *:nth-child(9) { animation-delay: 0.360s; }
+.stagger-children > *:nth-child(10) { animation-delay: 0.405s; }
+.stagger-children > *:nth-child(11) { animation-delay: 0.450s; }
+.stagger-children > *:nth-child(12) { animation-delay: 0.495s; }
+.stagger-children > *:nth-child(n + 13) { animation-delay: 0.5s; }
 
 /* Skeleton loading */
 .skeleton {
@@ -710,6 +724,9 @@ a {
   .animate-fade-in-up,
   .stagger-children > * {
     animation: fadeIn 0.15s ease-out both !important;
+  }
+  [class*="animate-[shake"] {
+    animation: none !important;
   }
   [data-slot="dialog-content"] {
     animation-duration: 150ms !important;
