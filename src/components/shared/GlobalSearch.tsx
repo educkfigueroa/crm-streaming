@@ -131,7 +131,7 @@ export function GlobalSearch() {
                   {results.clients.map((client) => (
                     <button
                       key={client.id}
-                      onClick={() => goTo(`/suscripciones?cliente=${client.id}`)}
+                      onClick={() => goTo(`/clientes/${client.id}`)}
                       className="w-full flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-foreground hover:bg-accent transition-colors text-left"
                     >
                       <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 shrink-0">
@@ -161,7 +161,7 @@ export function GlobalSearch() {
                     return (
                       <button
                         key={sub.id}
-                        onClick={() => goTo(`/suscripciones?cliente=${sub.cliente_id}`)}
+                        onClick={() => goTo(`/clientes/${sub.cliente_id}`)}
                         className="w-full flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-foreground hover:bg-accent transition-colors text-left"
                       >
                         <span className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-500/10 text-blue-500 dark:text-blue-400 shrink-0">

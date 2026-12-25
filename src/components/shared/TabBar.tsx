@@ -23,7 +23,7 @@ export function TabBar() {
       className="material-bar hairline-t fixed inset-x-0 bottom-0 z-40 md:hidden android:md-surface-container android:shadow-none"
     >
       <ul
-        className="mx-auto grid max-w-lg grid-cols-4 px-2 pt-1.5 android:pt-3"
+        className="mx-auto grid max-w-md grid-cols-3 px-2 pt-1.5 android:pt-3"
         style={{ paddingBottom: "calc(0.375rem + var(--safe-bottom, 0px))" }}
       >
         {PRIMARY_NAV.map((item) => {

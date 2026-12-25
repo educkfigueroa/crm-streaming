@@ -127,7 +127,7 @@ export function ClientsTable({ clients, onDataChange }: ClientsTableProps) {
   };
 
   const viewSubscriptions = (clientId: string) => {
-    router.push(`/suscripciones?cliente=${clientId}`);
+    router.push(`/clientes/${clientId}`);
   };
 
   const exportCSV = () => {
