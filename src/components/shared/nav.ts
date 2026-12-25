@@ -15,11 +15,21 @@ export const PRIMARY_NAV: NavItem[] = [
   { name: "Cuentas", short: "Cuentas", href: "/cuentas", icon: Tv },
 ];
 
+const SUBSCRIPTIONS_NAV: NavItem = {
+  name: "Todas las suscripciones",
+  short: "Suscripciones",
+  href: "/suscripciones",
+  icon: FileText,
+};
+
 /** Secciones de consulta (barra lateral en escritorio; enlaces desde "Hoy" en el celular). */
 export const SECONDARY_NAV: NavItem[] = [
   { name: "Estadísticas", short: "Estadísticas", href: "/estadisticas", icon: BarChart3 },
-  { name: "Todas las suscripciones", short: "Suscripciones", href: "/suscripciones", icon: FileText },
+  SUBSCRIPTIONS_NAV,
 ];
+
+/** Pestañas de la barra inferior del celular: principales + todas las suscripciones. */
+export const MOBILE_TABS: NavItem[] = [...PRIMARY_NAV, SUBSCRIPTIONS_NAV];
 
 export const SETTINGS_NAV: NavItem = {
   name: "Configuración",
