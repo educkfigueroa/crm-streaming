@@ -8,12 +8,6 @@ declare module "web-push" {
     };
   }
 
-  interface VapidDetails {
-    subject: string;
-    publicKey: string;
-    privateKey: string;
-  }
-
   interface SendNotificationOptions {
     TTL?: number;
     urgency?: string;

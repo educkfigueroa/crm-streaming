@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Clock } from "lucide-react";
 import type { SubscriptionWithDetails } from "@/types";
 import { getPlataformaByValue, getPlatformColorClasses } from "@/lib/constants";
 import { formatDateOnly, parseDateOnly } from "@/lib/utils";

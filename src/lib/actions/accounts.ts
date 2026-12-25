@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { AccountSchema } from "@/lib/validations";
 import { decryptAccount, encryptField } from "@/lib/crypto";
-import type { Account, AccountInput } from "@/types";
+import type { Account } from "@/types";
 
 export async function getAccounts(): Promise<Account[]> {
   const supabase = await createClient();
