@@ -698,124 +698,128 @@ export function AccountsTable({
               </div>
             </div>
 
-            {/* Mobile Cards */}
-            <div className="md:hidden space-y-1.5 stagger-children">
+            {/* Tarjetas en el celular: plataforma, ocupación, pago al proveedor y copiar datos */}
+            <ul className="md:hidden space-y-2.5 stagger-children">
               {optimisticAccounts.map((account) => {
                 const plataforma = getPlataformaByValue(account.plataforma);
+                const logo = getPlataformaLogo(account.plataforma);
                 const correo = getCorreo(account);
                 const contrasena = account.contraseña || "";
-                const plataformaUrl = getPlataformaUrl(account.plataforma);
                 const copyCorreoId = `copy-correo-m-${account.id}`;
                 const copyPassId = `copy-pass-m-${account.id}`;
                 const profiles = getAccountProfiles(account.id, account.total_perfiles);
+                const usados = profiles.filter((p) => p.status !== "free").length;
+                const libres = account.total_perfiles - usados;
+                const dias = account.fecha_vencimiento_proveedor
+                  ? getDaysUntilExpiry(account.fecha_vencimiento_proveedor)
+                  : null;
+                const pago =
+                  dias == null
+                    ? null
+                    : dias < 0
+                      ? { text: `Pago al proveedor vencido hace ${-dias} d`, tone: "text-red-600 dark:text-red-400" }
+                      : dias === 0
+                        ? { text: "Pagar al proveedor hoy", tone: "text-red-600 dark:text-red-400" }
+                        : dias <= 5
+                          ? { text: `Pagar al proveedor en ${dias} d`, tone: "text-amber-600 dark:text-amber-400" }
+                          : {
+                              text: `Proveedor: ${formatDate(account.fecha_vencimiento_proveedor!, { day: "numeric", month: "short" })}`,
+                              tone: "text-muted-foreground",
+                            };
 
                 return (
-                  <div
-                    key={account.id}
-                    onClick={() => openDetails(account, true)}
-                    className="rounded-xl p-2.5 bg-card shadow-card space-y-1.5 active:scale-[0.99] transition-all duration-150 cursor-pointer"
-                  >
-                    {/* Row 1: Platform badge + profiles + actions */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Link
-                          href={`/suscripciones?plataforma=${account.plataforma}`}
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Badge variant="secondary" className={`${getPlatformColorClasses(plataforma?.color ?? "slate").badge} font-medium text-xs shrink-0 hover:opacity-80 transition-opacity cursor-pointer`}>
-                            {plataforma?.label || account.plataforma}
-                          </Badge>
-                        </Link>
-                        <div className="flex items-center gap-1 shrink-0">
-                          {profiles.map((profile, i) => (
-                            <div key={i} title={profile.tooltip} className={`h-3 w-3 rounded-full cursor-default border-2 ${profile.status === "free" ? "bg-muted border-border border-dashed" : profile.status === "active" ? "bg-emerald-500 dark:bg-emerald-400 border-emerald-600 dark:border-emerald-500" : profile.status === "expiring" ? "bg-amber-500 dark:bg-amber-400 border-amber-600 dark:border-amber-500" : profile.status === "expired" ? "bg-red-500 dark:bg-red-400 border-red-600 dark:border-red-500" : "bg-muted-foreground/50 border-muted-foreground/70"}`} />
-                          ))}
-                          <span className="text-muted-foreground text-[10px]">
-                            {profiles.filter((p) => p.status !== "free").length}/{account.total_perfiles}
+                  <li key={account.id} className="rounded-2xl bg-card shadow-card">
+                    <button
+                      type="button"
+                      onClick={() => openDetails(account, true)}
+                      className="pressable flex w-full items-center gap-3 px-4 pt-3.5 pb-2 text-left"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary">
+                        {logo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={logo} alt="" className="h-6 w-6 object-contain" />
+                        ) : (
+                          <span className="text-sm font-bold text-muted-foreground">
+                            {(plataforma?.label ?? account.plataforma).charAt(0)}
                           </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-0.5 shrink-0">
-                        {plataformaUrl && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-6 w-6 text-muted-foreground hover:text-blue-500 dark:hover:text-blue-400 hover:bg-blue-500/10 rounded-md transition-all duration-200"
-                            title="Abrir plataforma"
-                            onClick={(e) => { e.stopPropagation(); window.open(plataformaUrl, "_blank", "noopener,noreferrer"); }}
-                          >
-                            <ExternalLink className="h-3 w-3" />
-                          </Button>
                         )}
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-all duration-200"
-                          onClick={(e) => { e.stopPropagation(); handleEdit(account); }}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-semibold text-foreground">
+                          {plataforma?.label || account.plataforma}
+                        </span>
+                        <span className="block truncate text-footnote text-muted-foreground">
+                          {correo || "Sin correo"}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className="block text-[15px] font-semibold tabular-nums text-foreground">
+                          {usados}/{account.total_perfiles}
+                        </span>
+                        <span
+                          className={`block text-[12px] ${libres > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}
                         >
-                          <Edit className="h-3 w-3" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6 text-muted-foreground hover:text-red-500 dark:hover:text-red-400 hover:bg-red-500/10 rounded-md transition-all duration-200"
-                          onClick={(e) => { e.stopPropagation(); handleDelete(account.id); }}
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
+                          {libres > 0 ? `${libres} libre${libres === 1 ? "" : "s"}` : "Llena"}
+                        </span>
+                      </span>
+                    </button>
+
+                    {/* Ocupación: un segmento por perfil */}
+                    <div className="flex gap-1 px-4" aria-hidden>
+                      {profiles.map((profile, i) => (
+                        <span
+                          key={i}
+                          className={`h-1.5 flex-1 rounded-full ${
+                            profile.status === "free"
+                              ? "bg-secondary"
+                              : profile.status === "expired"
+                                ? "bg-red-500"
+                                : profile.status === "expiring"
+                                  ? "bg-amber-500"
+                                  : profile.status === "suspended"
+                                    ? "bg-muted-foreground/40"
+                                    : "bg-emerald-500"
+                          }`}
+                        />
+                      ))}
                     </div>
 
-                    {/* Row 2: Email + Password + Expiry */}
-                    <div className="flex items-center gap-2 text-xs">
-                      {correo && (
-                        <div className="flex items-center gap-1 min-w-0 flex-1">
-                          <Mail className="h-3 w-3 text-muted-foreground shrink-0" />
-                          <Link
-                            href={`/suscripciones?buscar=${encodeURIComponent(correo)}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-muted-foreground font-mono truncate hover:text-foreground transition-colors"
-                            title={correo}
-                          >
-                            {truncarCorreo(correo)}
-                          </Link>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-4 w-4 text-muted-foreground hover:text-foreground shrink-0"
-                            onClick={(e) => { e.stopPropagation(); handleCopy(correo, copyCorreoId); }}
-                          >
-                            {copiedId === copyCorreoId ? <Check className="h-2.5 w-2.5 text-emerald-500 dark:text-emerald-400" /> : <Copy className="h-2.5 w-2.5" />}
-                          </Button>
-                        </div>
-                      )}
-                      {contrasena && (
-                        <div className="flex items-center gap-1 shrink-0">
-                          <KeyRound className="h-3 w-3 text-muted-foreground shrink-0" />
-                          <span className="text-muted-foreground font-mono">{mascararContrasena(contrasena)}</span>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-4 w-4 text-muted-foreground hover:text-foreground shrink-0"
-                            onClick={(e) => { e.stopPropagation(); handleCopy(contrasena, copyPassId); }}
-                          >
-                            {copiedId === copyPassId ? <Check className="h-2.5 w-2.5 text-emerald-500 dark:text-emerald-400" /> : <Copy className="h-2.5 w-2.5" />}
-                          </Button>
-                        </div>
-                      )}
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-foreground">
-                          {account.precio_costo ? `${MONEDA} ${account.precio_costo.toFixed(0)}` : ""}
-                        </span>
-                        <span className={`font-medium ${getVencimientoColor(account.fecha_vencimiento_proveedor)}`}>
-                          {account.fecha_vencimiento_proveedor ? formatDate(account.fecha_vencimiento_proveedor, { day: "2-digit", month: "short" }) : ""}
-                        </span>
+                    {pago && <p className={`px-4 pt-2 text-footnote font-medium ${pago.tone}`}>{pago.text}</p>}
+
+                    {(correo || contrasena) && (
+                      <div className="grid grid-cols-2 gap-2 px-4 pt-3 pb-3.5">
+                        <button
+                          type="button"
+                          disabled={!correo}
+                          onClick={() => correo && handleCopy(correo, copyCorreoId)}
+                          className="pressable flex h-10 items-center justify-center gap-1.5 rounded-xl bg-secondary text-[13px] font-semibold text-foreground disabled:opacity-40"
+                        >
+                          {copiedId === copyCorreoId ? (
+                            <Check className="h-4 w-4 text-emerald-500" />
+                          ) : (
+                            <Mail className="h-4 w-4 text-muted-foreground" />
+                          )}
+                          {copiedId === copyCorreoId ? "Copiado" : "Copiar correo"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!contrasena}
+                          onClick={() => contrasena && handleCopy(contrasena, copyPassId)}
+                          className="pressable flex h-10 items-center justify-center gap-1.5 rounded-xl bg-secondary text-[13px] font-semibold text-foreground disabled:opacity-40"
+                        >
+                          {copiedId === copyPassId ? (
+                            <Check className="h-4 w-4 text-emerald-500" />
+                          ) : (
+                            <KeyRound className="h-4 w-4 text-muted-foreground" />
+                          )}
+                          {copiedId === copyPassId ? "Copiada" : "Copiar clave"}
+                        </button>
                       </div>
-                    </div>
-                  </div>
+                    )}
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
         </div>
 

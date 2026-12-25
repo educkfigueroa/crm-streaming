@@ -216,3 +216,43 @@ export async function getClientDetail(
     suscripciones: (subsRes.data ?? []) as unknown as SubscriptionWithDetails[],
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Lista de clientes con su resumen                                     */
+/* ------------------------------------------------------------------ */
+
+export interface ClientOverview {
+  id: string;
+  nombre: string;
+  alias: string | null;
+  whatsapp: string | null;
+  perfiles: number;
+  /** Próximo vencimiento entre sus perfiles no suspendidos (YYYY-MM-DD). */
+  proximo: string | null;
+}
+
+export async function getClientsOverview(): Promise<ClientOverview[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .select("id, nombre_completo, alias, whatsapp, subscriptions(fecha_vencimiento, estado)")
+    .order("nombre_completo");
+  if (error) {
+    console.error("Error fetching clients overview:", error);
+    return [];
+  }
+  return (data ?? []).map((c) => {
+    const subs = ((c.subscriptions as { fecha_vencimiento: string; estado: string }[]) ?? []).filter(
+      (s) => s.estado !== "Suspendido"
+    );
+    const proximo = subs.map((s) => s.fecha_vencimiento).sort()[0] ?? null;
+    return {
+      id: c.id as string,
+      nombre: c.nombre_completo as string,
+      alias: (c.alias as string | null) ?? null,
+      whatsapp: (c.whatsapp as string | null) ?? null,
+      perfiles: subs.length,
+      proximo,
+    };
+  });
+}
