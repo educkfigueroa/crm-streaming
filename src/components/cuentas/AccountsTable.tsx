@@ -14,11 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import {
-  Sheet,
-  SheetContent,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { useQuickView } from "@/components/sheets/QuickView";
 import {
   Dialog,
   DialogContent,
@@ -48,6 +44,7 @@ interface AccountsTableProps {
   filterPlataforma: string;
   onPlataformaChange: (v: string) => void;
   onDataChange?: () => void;
+  availablePlatforms?: { value: string; count: number }[];
 }
 
 function getProfileStatus(sub: Subscription): "active" | "expiring" | "expired" | "suspended" {
@@ -113,6 +110,7 @@ interface AccountDetailsPanelProps {
   onDelete: (id: string) => void;
   onRenewSubscription: (sub: Subscription) => void;
   onEditSubscription: (sub: Subscription) => void;
+  onOpenProfile: (sub: Subscription) => void;
   onDeleteSubscription: (sub: Subscription) => void;
   onClose: () => void;
 }
@@ -181,6 +179,7 @@ function AccountDetailsPanel({
   onRenewSubscription,
   onEditSubscription,
   onDeleteSubscription,
+  onOpenProfile,
   onClose,
 }: AccountDetailsPanelProps) {
   const plataforma = getPlataformaByValue(account.plataforma);
@@ -281,10 +280,22 @@ function AccountDetailsPanel({
               const status = getProfileStatus(sub);
               return (
                 <div key={sub.id} className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-background/50 px-3 py-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-foreground">{sub.nombre_perfil}</p>
-                    <p className="text-[10px] text-muted-foreground">{formatDate(sub.fecha_vencimiento)}</p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenProfile(sub)}
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <p className="truncate text-[14px] font-medium text-foreground">
+                      {sub.nombre_perfil}
+                      {(sub as SubscriptionWithDetails).clients?.nombre_completo ? (
+                        <span className="font-normal text-muted-foreground">
+                          {" · "}
+                          {(sub as SubscriptionWithDetails).clients?.nombre_completo}
+                        </span>
+                      ) : null}
+                    </p>
+                    <p className="text-[12px] text-muted-foreground">Vence {formatDate(sub.fecha_vencimiento)}</p>
+                  </button>
                   <div className="flex shrink-0 items-center gap-0.5">
                     <Badge variant="outline" className={`${PROFILE_BADGE[status]} text-[10px] shrink-0`}>
                       {getProfileLabel(status)}
@@ -368,10 +379,11 @@ export function AccountsTable({
   filterPlataforma,
   onPlataformaChange,
   onDataChange,
+  availablePlatforms = [],
 }: AccountsTableProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [panelHidden, setPanelHidden] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { openProfile } = useQuickView();
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -508,12 +520,9 @@ export function AccountsTable({
   };
 
   const openDetails = (account: Account, mobile: boolean) => {
+    void mobile;
     setSelectedId(account.id);
-    if (mobile) {
-      setMobileOpen(true);
-    } else {
-      setPanelHidden(false);
-    }
+    setMobileOpen(true);
   };
 
   const detailProps = activeAccount
@@ -526,12 +535,17 @@ export function AccountsTable({
         onDelete: handleDelete,
         onRenewSubscription: handleSubRenew,
         onEditSubscription: handleSubEdit,
+        onOpenProfile: (sub: Subscription) => {
+          setMobileOpen(false);
+          openProfile(sub.id, { ...(sub as SubscriptionWithDetails), accounts: activeAccount });
+        },
         onDeleteSubscription: handleSubDelete,
         onClose: () => setMobileOpen(false),
       }
     : null;
 
-  if (optimisticAccounts.length === 0) {
+  const filtering = filterPlataforma !== "all" || searchQuery.trim() !== "";
+  if (optimisticAccounts.length === 0 && !filtering) {
     return (
       <div className="rounded-xl p-10 text-center bg-card shadow-card">
         <p className="text-muted-foreground">No hay cuentas registradas.</p>
@@ -552,7 +566,24 @@ export function AccountsTable({
               onSearchChange={onSearchChange}
               filterPlataforma={filterPlataforma}
               onPlataformaChange={onPlataformaChange}
+              available={availablePlatforms}
             />
+
+            {optimisticAccounts.length === 0 && (
+              <div className="rounded-2xl bg-card px-6 py-8 text-center shadow-card">
+                <p className="text-headline text-foreground">Ninguna cuenta coincide</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onPlataformaChange("all");
+                    onSearchChange("");
+                  }}
+                  className="mt-2 text-[15px] font-medium text-primary"
+                >
+                  Ver todas
+                </button>
+              </div>
+            )}
 
             {/* Desktop Table */}
             <div className="hidden md:block rounded-xl overflow-hidden bg-card shadow-card">
@@ -823,32 +854,20 @@ export function AccountsTable({
           </div>
         </div>
 
-        {/* Desktop slide-in drawer (right to left, content adjusts, follows scroll) */}
-        <aside
-          className={cn(
-            "hidden lg:block lg:self-stretch shrink-0 overflow-x-clip transition-all duration-300 ease-in-out border-l border-border/50",
-            panelHidden ? "lg:w-0 border-l-0" : "lg:w-[340px] lg:ml-6"
-          )}
-        >
-          <div className="w-[340px] lg:h-full">
-            {activeAccount && !panelHidden && detailProps && (
-              <div className="rounded-2xl border border-border/50 bg-card p-5 lg:sticky lg:top-16 max-h-[calc(100vh-5rem)] overflow-y-auto">
-                <AccountDetailsPanel {...detailProps} onClose={() => setPanelHidden(true)} />
-              </div>
-            )}
-          </div>
-        </aside>
       </div>
 
-      {/* Mobile bottom sheet */}
-      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="bottom" showCloseButton={false} className="max-h-[85vh] overflow-y-auto p-4 pb-6 sm:p-5">
-          <SheetTitle className="sr-only">Detalles de la cuenta</SheetTitle>
+      {/* Tarjeta de la cuenta, encima de la página (hoja en el celular, tarjeta en escritorio) */}
+      <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
+        <DialogContent
+          showCloseButton={false}
+          className="max-h-[90dvh] overflow-y-auto overscroll-contain p-4 sm:max-w-md sm:p-5"
+        >
+          <DialogTitle className="sr-only">Detalles de la cuenta</DialogTitle>
           {activeAccount && detailProps && (
             <AccountDetailsPanel {...detailProps} onClose={() => setMobileOpen(false)} />
           )}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       <AccountForm open={formOpen} onOpenChange={handleFormClose} account={editingAccount} />
 

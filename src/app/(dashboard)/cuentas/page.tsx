@@ -12,6 +12,7 @@ import { getSubscriptions } from "@/lib/actions/subscriptions";
 import type { Account, Subscription } from "@/types";
 import { PageTitle } from "@/components/shared/PageTitle";
 import { cachedFetch, peek } from "@/lib/client-cache";
+import { DATA_CHANGED_EVENT } from "@/components/sheets/QuickView";
 
 export default function CuentasPage() {
   const [accounts, setAccounts] = useState<Account[]>(() => peek<Account[]>("accounts") ?? []);
@@ -44,12 +45,29 @@ export default function CuentasPage() {
         setLoading(false);
       }
     );
+    // Si se cambia algo desde una tarjeta (renovar, editar), recargar.
+    const onChanged = () =>
+      Promise.all([cachedFetch("accounts", getAccounts), cachedFetch("subscriptions", getSubscriptions)]).then(
+        ([a, s]) => {
+          if (cancelled) return;
+          setAccounts(a);
+          setSubscriptions(s);
+        }
+      );
+    window.addEventListener(DATA_CHANGED_EVENT, onChanged);
     return () => {
       cancelled = true;
+      window.removeEventListener(DATA_CHANGED_EVENT, onChanged);
     };
   }, []);
 
-  let streamingAccounts = accounts.filter((a) => a.plataforma !== "iptv");
+  const allStreaming = accounts.filter((a) => a.plataforma !== "iptv");
+  const availablePlatforms = Object.entries(
+    allStreaming.reduce<Record<string, number>>((m, a) => ((m[a.plataforma] = (m[a.plataforma] ?? 0) + 1), m), {})
+  )
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => b.count - a.count);
+  let streamingAccounts = allStreaming;
 
   if (filterPlataforma !== "all") {
     streamingAccounts = streamingAccounts.filter((a) => a.plataforma === filterPlataforma);
@@ -101,6 +119,7 @@ export default function CuentasPage() {
           filterPlataforma={filterPlataforma}
           onPlataformaChange={setFilterPlataforma}
           onDataChange={() => loadData(true)}
+          availablePlatforms={availablePlatforms}
         />
       )}
 

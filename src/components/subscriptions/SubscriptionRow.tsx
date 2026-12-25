@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useQuickView } from "@/components/sheets/QuickView";
 import { toast } from "sonner";
 import { MessageCircle, RotateCw } from "lucide-react";
 import { motion } from "motion/react";
@@ -132,6 +132,7 @@ export function SubscriptionRow({
   pending: boolean;
   variant?: "agenda" | "client";
 }) {
+  const { openProfile } = useQuickView();
   const client = clientOf(sub);
   const days = daysUntil(sub.fecha_vencimiento);
   const due = dueLabel(days, sub.estado, sub.fecha_vencimiento);
@@ -186,13 +187,13 @@ export function SubscriptionRow({
       transition={spring.gentle}
       className="flex items-center gap-3 overflow-hidden px-4 py-3"
     >
-      {variant === "agenda" && client.id ? (
-        <Link href={`/clientes/${client.id}`} className="min-w-0 flex-1">
-          {body}
-        </Link>
-      ) : (
-        <div className="min-w-0 flex-1">{body}</div>
-      )}
+      <button
+        type="button"
+        onClick={() => openProfile(sub.id, sub)}
+        className="pressable min-w-0 flex-1 text-left"
+      >
+        {body}
+      </button>
 
       <div className="flex shrink-0 items-center gap-1.5">
         {client.whatsapp ? (

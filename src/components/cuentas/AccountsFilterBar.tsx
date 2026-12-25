@@ -1,7 +1,8 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { PLATAFORMAS, PLATAFORMA_IPTV } from "@/lib/constants";
+import { getPlataformaByValue } from "@/lib/constants";
+import { haptic } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 
 interface AccountsFilterBarProps {
@@ -9,20 +10,25 @@ interface AccountsFilterBarProps {
   onSearchChange: (q: string) => void;
   filterPlataforma: string;
   onPlataformaChange: (v: string) => void;
+  /** Plataformas que tienen al menos una cuenta, con su cantidad. */
+  available?: { value: string; count: number }[];
 }
 
-/** Buscador y un selector de plataforma: nada más. */
+/** Buscador y una fila de botones con tus plataformas: un toque y filtra. */
 export function AccountsFilterBar({
   searchQuery,
   onSearchChange,
   filterPlataforma,
   onPlataformaChange,
+  available = [],
 }: AccountsFilterBarProps) {
-  const allPlatforms = [...PLATAFORMAS, PLATAFORMA_IPTV];
+  const chips = [{ value: "all", label: "Todas", count: available.reduce((n, a) => n + a.count, 0) }].concat(
+    available.map((a) => ({ value: a.value, label: getPlataformaByValue(a.value)?.label ?? a.value, count: a.count }))
+  );
 
   return (
-    <div className="flex gap-2">
-      <div className="relative flex-1">
+    <div className="space-y-2.5">
+      <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="search"
@@ -42,22 +48,37 @@ export function AccountsFilterBar({
           </button>
         )}
       </div>
-      <select
-        value={filterPlataforma}
-        onChange={(e) => onPlataformaChange(e.target.value)}
-        aria-label="Plataforma"
-        className={cn(
-          "h-11 max-w-[40%] rounded-xl bg-secondary px-3 text-[14px] font-medium outline-none focus:ring-4 focus:ring-ring/15",
-          filterPlataforma === "all" ? "text-muted-foreground" : "text-primary"
-        )}
-      >
-        <option value="all">Plataforma</option>
-        {allPlatforms.map((p) => (
-          <option key={p.value} value={p.value}>
-            {p.label}
-          </option>
-        ))}
-      </select>
+
+      {chips.length > 2 && (
+        <div
+          role="radiogroup"
+          aria-label="Plataforma"
+          className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0"
+        >
+          {chips.map((c) => {
+            const active = filterPlataforma === c.value;
+            return (
+              <button
+                key={c.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => {
+                  haptic();
+                  onPlataformaChange(c.value);
+                }}
+                className={cn(
+                  "pressable flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors",
+                  active ? "bg-foreground text-background" : "bg-secondary text-foreground"
+                )}
+              >
+                {c.label}
+                <span className={cn("tabular-nums", active ? "opacity-70" : "text-muted-foreground")}>{c.count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

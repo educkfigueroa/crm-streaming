@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { DATA_CHANGED_EVENT, useQuickView } from "@/components/sheets/QuickView";
 import { ChevronRight, Download, Search, UserPlus, X } from "lucide-react";
 import { ClientForm } from "@/components/clientes/ClientForm";
 import { getClientsOverview, type ClientOverview } from "@/lib/actions/sales";
@@ -45,6 +45,7 @@ export default function ClientesPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("todos");
+  const { openClient } = useQuickView();
 
   const load = () =>
     cachedFetch(KEY, getClientsOverview).then((data) => {
@@ -59,8 +60,13 @@ export default function ClientesPage() {
       setClients(data);
       setLoading(false);
     });
+    // Si se edita algo desde una tarjeta, recargar la lista.
+    const onChanged = () =>
+      cachedFetch(KEY, getClientsOverview).then((data) => !cancelled && setClients(data));
+    window.addEventListener(DATA_CHANGED_EVENT, onChanged);
     return () => {
       cancelled = true;
+      window.removeEventListener(DATA_CHANGED_EVENT, onChanged);
     };
   }, []);
 
@@ -219,7 +225,7 @@ export default function ClientesPage() {
                   const st = status(c);
                   return (
                     <li key={c.id}>
-                      <Link href={`/clientes/${c.id}`} className="pressable flex items-center gap-3 px-4 py-3">
+                      <button type="button" onClick={() => openClient(c.id)} className="pressable flex w-full items-center gap-3 px-4 py-3 text-left">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-[15px] font-semibold text-primary">
                           {c.nombre.trim().charAt(0).toUpperCase()}
                         </span>
@@ -236,7 +242,7 @@ export default function ClientesPage() {
                           </span>
                         )}
                         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
-                      </Link>
+                      </button>
                     </li>
                   );
                 })}

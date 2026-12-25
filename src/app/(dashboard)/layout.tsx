@@ -6,6 +6,7 @@ import { MotionProvider } from "@/components/shared/MotionProvider";
 import { AssistantPanel } from "@/components/assistant/AssistantPanel";
 import { PlatformEffects } from "@/components/shared/PlatformEffects";
 import { NewSaleProvider } from "@/components/sales/NewSale";
+import { QuickViewProvider } from "@/components/sheets/QuickView";
 import { Suspense, ViewTransition } from "react";
 import { ServiceWorkerRegistrar } from "@/components/notifications/ServiceWorkerRegistrar";
 import { PushPermissionDialog } from "@/components/notifications/PushPermissionDialog";
@@ -20,6 +21,7 @@ export default function DashboardLayout({
     <MotionProvider>
       <PageTitleProvider>
         <NewSaleProvider>
+        <QuickViewProvider>
           <ServiceWorkerRegistrar />
           <PlatformEffects />
           <PushPermissionDialog />
@@ -54,6 +56,7 @@ export default function DashboardLayout({
             <AssistantPanel />
           </Suspense>
           <Toaster position="top-center" richColors />
+        </QuickViewProvider>
         </NewSaleProvider>
       </PageTitleProvider>
     </MotionProvider>
