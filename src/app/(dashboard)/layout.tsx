@@ -7,7 +7,7 @@ import { AssistantPanel } from "@/components/assistant/AssistantPanel";
 import { PlatformEffects } from "@/components/shared/PlatformEffects";
 import { NewSaleProvider } from "@/components/sales/NewSale";
 import { QuickViewProvider } from "@/components/sheets/QuickView";
-import { Suspense, ViewTransition } from "react";
+import { Suspense } from "react";
 import { ServiceWorkerRegistrar } from "@/components/notifications/ServiceWorkerRegistrar";
 import { PushPermissionDialog } from "@/components/notifications/PushPermissionDialog";
 import { Toaster } from "@/components/ui/sonner";
@@ -33,21 +33,7 @@ export default function DashboardLayout({
             >
               <Header />
               <main className="mx-auto w-full max-w-6xl flex-1 xl:max-w-7xl px-4 pt-1 pb-[calc(7.5rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
-                <ViewTransition
-                  enter={{
-                    "nav-forward": "nav-forward",
-                    "nav-back": "nav-back",
-                    default: "none",
-                  }}
-                  exit={{
-                    "nav-forward": "nav-forward",
-                    "nav-back": "nav-back",
-                    default: "none",
-                  }}
-                  default="none"
-                >
-                  {children}
-                </ViewTransition>
+                {children}
               </main>
             </div>
           </div>
