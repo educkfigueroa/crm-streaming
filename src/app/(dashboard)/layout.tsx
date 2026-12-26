@@ -11,6 +11,8 @@ import { Suspense } from "react";
 import { ServiceWorkerRegistrar } from "@/components/notifications/ServiceWorkerRegistrar";
 import { PushPermissionDialog } from "@/components/notifications/PushPermissionDialog";
 import { Toaster } from "@/components/ui/sonner";
+import { PageEnter } from "@/components/shared/PageEnter";
+import { CachePrefetch } from "@/components/shared/CachePrefetch";
 
 export default function DashboardLayout({
   children,
@@ -24,6 +26,7 @@ export default function DashboardLayout({
         <QuickViewProvider>
           <ServiceWorkerRegistrar />
           <PlatformEffects />
+          <CachePrefetch />
           <PushPermissionDialog />
           <div className="flex h-dvh overflow-hidden bg-background">
             <Sidebar />
@@ -33,7 +36,7 @@ export default function DashboardLayout({
             >
               <Header />
               <main className="mx-auto w-full max-w-6xl flex-1 xl:max-w-7xl px-4 pt-1 pb-[calc(7.5rem+var(--safe-bottom,0px))] sm:px-6 md:pb-14 lg:px-8">
-                {children}
+                <PageEnter>{children}</PageEnter>
               </main>
             </div>
           </div>

@@ -640,42 +640,17 @@ html {
   --dur-base: 320ms;
 }
 
-/* ---------- View Transitions (navegación entre pestañas) ---------- */
-@keyframes vt-fade-in { from { opacity: 0; } }
-@keyframes vt-fade-out { to { opacity: 0; } }
-@keyframes vt-slide-from { from { translate: var(--vt-from) 0; } }
-@keyframes vt-slide-to { to { translate: var(--vt-to) 0; } }
-
-::view-transition-old(.nav-forward) {
-  --vt-to: -12%;
-  animation: var(--dur-base) var(--ease-ios) both vt-slide-to, var(--dur-fast) ease-out both vt-fade-out;
+/* ---------- Cambio de sección: entrada suave y corta ---------- */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
-::view-transition-new(.nav-forward) {
-  --vt-from: 18%;
-  animation: var(--dur-base) var(--ease-ios) both vt-slide-from, var(--dur-fast) ease-out both vt-fade-in;
+@keyframes page-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-::view-transition-old(.nav-back) {
-  --vt-to: 12%;
-  animation: var(--dur-base) var(--ease-ios) both vt-slide-to, var(--dur-fast) ease-out both vt-fade-out;
-}
-::view-transition-new(.nav-back) {
-  --vt-from: -18%;
-  animation: var(--dur-base) var(--ease-ios) both vt-slide-from, var(--dur-fast) ease-out both vt-fade-in;
-}
-
-/* La barra superior y la de pestañas no se mueven al cambiar de pantalla. */
-::view-transition-group(site-header),
-::view-transition-group(tab-bar) {
-  animation: none;
-  z-index: 100;
-}
-::view-transition-old(site-header),
-::view-transition-old(tab-bar) {
-  display: none;
-}
-::view-transition-new(site-header),
-::view-transition-new(tab-bar) {
-  animation: none;
+.page-enter {
+  animation: page-enter 200ms var(--ease-out-soft) both;
 }
 
 /* ---------- Micro-interacciones ---------- */
@@ -720,12 +695,8 @@ a {
   [role="dialog"] {
     scroll-behavior: auto;
   }
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: 120ms ease both vt-fade-in !important;
-  }
-  ::view-transition-old(*) {
-    animation-name: vt-fade-out !important;
+  .page-enter {
+    animation: page-fade 120ms ease both;
   }
   .pressable:active,
   .press-effect:active,
