@@ -52,7 +52,10 @@ export function PushPermissionDialog() {
   const notSupported = isSupported === false;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => (next ? setOpen(true) : handleDismiss())}
+    >
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30">
