@@ -13,7 +13,13 @@ export function ThemeColorSync() {
     const id = requestAnimationFrame(() => {
       const bg = getComputedStyle(document.documentElement).getPropertyValue("--background").trim();
       if (!bg) return;
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+      // Solo cambia el color de las etiquetas existentes: React las gestiona
+      // (vienen de metadata), y quitarlas rompía la siguiente navegación.
+      const existing = document.querySelectorAll('meta[name="theme-color"]');
+      if (existing.length) {
+        existing.forEach((m) => m.setAttribute("content", bg));
+        return;
+      }
       const meta = document.createElement("meta");
       meta.name = "theme-color";
       meta.content = bg;
